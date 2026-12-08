@@ -56,9 +56,6 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android build dependencies
         run: |
           yes | sdkmanager --licenses >/dev/null || true
