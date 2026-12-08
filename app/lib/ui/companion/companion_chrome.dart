@@ -1179,7 +1179,6 @@ class CompanionComposer extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            ],
             AnimatedSwitcher(
               duration: AppMotion.of(context, AppMotion.quick),
               switchInCurve: AppMotion.enter,

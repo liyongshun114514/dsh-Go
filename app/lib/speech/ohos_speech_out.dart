@@ -242,9 +242,6 @@ class _OhosDeepSeekOut implements SpeechOut {
           case PlayPhase.error:
             _finish(const SpeechOutFailed('playback'), stopNative: true);
         }
-      case PlayLevel(id: final which, :final value) when which == id:
-        _played += DeepSeekOut._tickBytes;
-        if (!_events.isClosed) _events.add(SpeechOutLevel(value));
       default:
         break;
     }

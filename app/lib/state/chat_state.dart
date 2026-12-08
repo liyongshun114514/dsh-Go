@@ -648,7 +648,6 @@ class ChatController extends Notifier<ChatState> {
     if (_sameClock) {
       _quiet = false;
     } else {
-      final host = ref.read(activeHostProvider);
       bool liveNeeded() => ref.read(appForegroundProvider);
 
       _onScreen(liveNeeded(), building: true);

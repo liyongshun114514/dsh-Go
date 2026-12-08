@@ -1749,9 +1749,6 @@ class L10nEn extends L10n {
   String get activityTipEditResend => 'Hold your message to edit & resend';
 
   @override
-  String get activityTipVoiceCall => 'Tap + for interruptible voice call';
-
-  @override
   String get activityTipReadAloud => 'Tap Read Aloud below any reply';
 
   @override
@@ -21313,7 +21310,7 @@ class L10nEn extends L10n {
   String get searchKwPerformance => 'battery,smooth,lag,lite,full,speed';
 
   @override
-  String get searchKwVoice => 'speech recognition,dictation,microphone,mic,voice,read aloud,voice call,call,TTS,speech';
+  String get searchKwVoice => 'speech recognition,dictation,microphone,mic,voice,read aloud,TTS,speech';
 
   @override
   String get searchKwVoiceReading => 'read aloud,reading voice,TTS,voice,Stella,Tide,speech';
@@ -23016,7 +23013,7 @@ class L10nEn extends L10n {
   String get speechReadSection => 'Read aloud';
 
   @override
-  String get speechReadFooter => 'Used by the read-aloud key under replies, the companion room and voice calls.';
+  String get speechReadFooter => 'Used by the read-aloud key under replies and the companion room.';
 
   @override
   String get speechVoiceTitle => 'Reading voice';
@@ -23103,60 +23100,6 @@ class L10nEn extends L10n {
   String get speechCloudNotSetUp => 'No cloud recognition service is set up';
 
   @override
-  String get speechCallTile => 'Voice call';
-
-  @override
-  String get speechCallSection => 'Voice calls';
-
-  @override
-  String get speechCallFooter =>
-      'In a call, pause after you speak and it is sent; the answer is read while it is written.';
-
-  @override
-  String get speechCallBargeIn => 'Interrupt by speaking';
-
-  @override
-  String get speechCallBargeInHint =>
-      'When you speak over the AI it goes quiet; a “yeah” lets it go on, anything else stops it';
-
-  @override
-  String get speechCallSpoken => 'Spoken answers';
-
-  @override
-  String get speechCallSpokenHint => 'The call\'s first message asks for short, conversational answers';
-
-  @override
-  String get speechCallSpeaker => 'Speakerphone by default';
-
-  @override
-  String get speechCallSpeakerHint => 'Headphones always win when connected';
-
-  @override
-  String get speechCallHint =>
-      '(This is a voice call; what I say comes through speech recognition. Please answer briefly and conversationally, without Markdown, lists, tables or code blocks.)';
-
-  @override
-  String speechCallCutNote(String heard) {
-    return '(I cut you off at “$heard”; I didn\'t hear the rest.)';
-  }
-
-  @override
-  String get speechCallCutEarly => '(I cut you off before you said anything; I didn\'t hear that answer.)';
-
-  @override
-  String get speechCallCue => 'Thinking sound';
-
-  @override
-  String get speechCallCueHint => 'A soft chime when an answer is slow to start';
-
-  @override
-  String get speechCallBackground => 'Keep call in background';
-
-  @override
-  String get speechCallBackgroundHint =>
-      'Keep talking when switching apps or locking the screen; ends if turned off or restricted by the system';
-
-  @override
   String get speechLiveSection => 'Live captions';
 
   @override
@@ -23166,7 +23109,7 @@ class L10nEn extends L10n {
   String get speechLiveSystemName => 'System recognizer (Mandarin)';
 
   @override
-  String get speechLiveSystemReadyNote => 'Provided by HarmonyOS, no model to download; calls use it automatically';
+  String get speechLiveSystemReadyNote => 'Provided by HarmonyOS, no model to download; used during voice input';
 
   @override
   String get speechLiveSystemBusy => 'In use';
@@ -23181,16 +23124,16 @@ class L10nEn extends L10n {
 
   @override
   String get speechLiveSystemFooter =>
-      'Live captions and barge-in run locally on HarmonyOS.\n\nText sent to AI still uses the recognizer above (cloud uploads audio).';
+      'Live captions run locally on HarmonyOS.\n\nFinal recognition still uses the service above; a cloud choice uploads audio.';
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return 'Shows words as you speak and reacts faster when you cut in. About $mb, runs locally on your phone';
+    return 'Shows words as you dictate. About $mb, runs locally on your phone';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return 'Using $mb. Calls use it automatically';
+    return 'Using $mb. Used automatically during voice input';
   }
 
   @override
@@ -23198,162 +23141,17 @@ class L10nEn extends L10n {
 
   @override
   String get speechLiveBlockedNote =>
-      'Live captions crashed on this phone and were turned off (calls still work). Delete and redownload to retry.';
+      'Live captions crashed on this phone and were turned off; ordinary recognition still works. Delete and redownload to retry.';
 
   @override
   String get speechLiveFooter =>
-      'Live captions and barge-in run on-device.\n\nText sent to AI still uses the recognizer above (cloud uploads audio).';
+      'Live captions run on-device.\n\nFinal recognition still uses the service above; a cloud choice uploads audio.';
 
   @override
   String get speechLiveDeleteTitle => 'Delete the streaming recognizer?';
 
   @override
-  String get speechLiveDeleteBody => 'Calls will stop showing live captions. You can download it again any time.';
-
-  @override
-  String get speechCallStarting => 'Connecting';
-
-  @override
-  String get speechCallListening => 'Listening';
-
-  @override
-  String get speechCallHearing => 'You\'re speaking';
-
-  @override
-  String get speechCallThinking => 'Thinking';
-
-  @override
-  String get speechCallSpeaking => 'Speaking. Tap the light to skip';
-
-  @override
-  String get speechCallMuted => 'Muted';
-
-  @override
-  String get speechCallEnded => 'Call ended';
-
-  @override
-  String get speechCallEndPermission => 'No microphone permission';
-
-  @override
-  String get speechCallEndMicrophone => 'The microphone is busy or can\'t be opened';
-
-  @override
-  String get speechCallEndNoRecognizerSignedIn =>
-      'Can\'t recognize call audio: your signed-in account can\'t pay for DeepSeek speech on this connection (older DSH or via DSH Remote).\n\nAdd a DeepSeek API key in Settings, or download the voice model in Settings › Voice.';
-
-  @override
-  String get speechCallEndNoRecognizer =>
-      'Calls need speech recognition: sign in to DeepSeek, add an API key, or download the voice model.';
-
-  @override
-  String get speechCallEndBackground => 'Calls end when the app goes to the background';
-
-  @override
-  String get speechCallEndFailed => 'Recording failed; the call has ended';
-
-  @override
-  String get speechCallSendFailed => 'That didn\'t go through. Say it again';
-
-  @override
-  String get speechCallSkipHint => 'Skip this answer';
-
-  @override
-  String get speechCallTranscript => 'Captions';
-
-  @override
-  String get speechCallTranscriptHint => 'Everything said on this call';
-
-  @override
-  String get speechCallTranscriptEmpty => 'Nothing said yet. What you both say is written down here, line by line.';
-
-  @override
-  String get speechCallTranscriptCut => 'You cut in here';
-
-  @override
-  String get speechCallMute => 'Mute';
-
-  @override
-  String get speechCallUnmute => 'Unmute';
-
-  @override
-  String get speechCallHangUp => 'Hang up';
-
-  @override
-  String get speechCallSpeakerOn => 'Speaker';
-
-  @override
-  String get speechCallEarpiece => 'Earpiece';
-
-  @override
-  String get speechBackdropTitle => 'Call background';
-
-  @override
-  String get speechCallSettings => 'Call settings';
-
-  @override
-  String get speechCallPause => 'Pause before she answers';
-
-  @override
-  String get speechCallPauseQuick => 'Short';
-
-  @override
-  String get speechCallPauseNormal => 'Medium';
-
-  @override
-  String get speechCallPausePatient => 'Long';
-
-  @override
-  String get speechCallPauseHint => 'Pick Long if she cuts in while you pause; Short if she feels slow to answer.';
-
-  @override
-  String get speechCallSpeechSection => 'Voice and recognition';
-
-  @override
-  String get speechCallVoice => 'Her voice';
-
-  @override
-  String get speechCallSpeechHint => 'Changes apply from the next sentence.';
-
-  @override
-  String get speechBackdropSea => 'Deep sea';
-
-  @override
-  String get speechBackdropImage => 'My picture';
-
-  @override
-  String get speechBackdropImagePick => 'Pick a picture';
-
-  @override
-  String get speechBackdropCompanion => 'Companion';
-
-  @override
-  String get speechBackdropHint =>
-      'Pictures are softened and darkened so captions stay readable. With your companion, she speaks along with the voice.';
-
-  @override
-  String get speechBackdropHintChange =>
-      'Tap My picture again to change it. With your companion, she speaks along with the voice.';
-
-  @override
-  String get speechBackdropNoCompanion => 'Set her up in the companion room first to bring her into calls.';
-
-  @override
-  String get speechBackdropReplace => 'Change picture';
-
-  @override
-  String get speechBackdropPickFailed => 'That picture can\'t be used. Try another';
-
-  @override
-  String get speechCallVisual => 'Light';
-
-  @override
-  String get speechCallVisualRing => 'Ring';
-
-  @override
-  String get speechCallVisualMono => 'Line';
-
-  @override
-  String get speechCallVisualGlass => 'Orb';
+  String get speechLiveDeleteBody => 'Voice input will stop showing live captions. You can download it again any time.';
 
   @override
   String get speechInsecure => 'Service URL isn\'t HTTPS—won\'t send your key.';

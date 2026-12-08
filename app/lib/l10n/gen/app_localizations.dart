@@ -3164,12 +3164,6 @@ abstract class L10n {
   /// **'长按已发消息，可编辑后重发'**
   String get activityTipEditResend;
 
-  /// No description provided for @activityTipVoiceCall.
-  ///
-  /// In zh, this message translates to:
-  /// **'点「+」开语音通话，随时插话'**
-  String get activityTipVoiceCall;
-
   /// No description provided for @activityTipReadAloud.
   ///
   /// In zh, this message translates to:
@@ -37215,7 +37209,7 @@ abstract class L10n {
   /// No description provided for @searchKwVoice.
   ///
   /// In zh, this message translates to:
-  /// **'语音识别,麦克风,听写,说话,语音,朗读,语音通话,打电话,TTS,声音'**
+  /// **'语音识别,麦克风,听写,说话,语音,朗读,TTS,声音'**
   String get searchKwVoice;
 
   /// No description provided for @searchKwVoiceReading.
@@ -40101,7 +40095,7 @@ abstract class L10n {
   /// No description provided for @speechReadFooter.
   ///
   /// In zh, this message translates to:
-  /// **'回复下方的朗读键、伙伴小屋和语音通话都用这个声音。'**
+  /// **'回复下方的朗读键和伙伴小屋都用这个声音。'**
   String get speechReadFooter;
 
   /// No description provided for @speechVoiceTitle.
@@ -40266,102 +40260,6 @@ abstract class L10n {
   /// **'还没设置云端识别服务'**
   String get speechCloudNotSetUp;
 
-  /// No description provided for @speechCallTile.
-  ///
-  /// In zh, this message translates to:
-  /// **'语音通话'**
-  String get speechCallTile;
-
-  /// No description provided for @speechCallSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'语音通话'**
-  String get speechCallSection;
-
-  /// No description provided for @speechCallFooter.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话时说完一句停一下，就会发出去；回答边写边读。'**
-  String get speechCallFooter;
-
-  /// No description provided for @speechCallBargeIn.
-  ///
-  /// In zh, this message translates to:
-  /// **'插话打断'**
-  String get speechCallBargeIn;
-
-  /// No description provided for @speechCallBargeInHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 说话时你一开口，它先轻下来；「嗯」「对」它接着说，说别的它就停下听你'**
-  String get speechCallBargeInHint;
-
-  /// No description provided for @speechCallSpoken.
-  ///
-  /// In zh, this message translates to:
-  /// **'口语回答'**
-  String get speechCallSpoken;
-
-  /// No description provided for @speechCallSpokenHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话的第一条消息会请 AI 简短、口语化地回答'**
-  String get speechCallSpokenHint;
-
-  /// No description provided for @speechCallSpeaker.
-  ///
-  /// In zh, this message translates to:
-  /// **'默认免提'**
-  String get speechCallSpeaker;
-
-  /// No description provided for @speechCallSpeakerHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'接上耳机时总用耳机'**
-  String get speechCallSpeakerHint;
-
-  /// No description provided for @speechCallHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'（这是语音通话，我说的话由语音识别转成文字。请用简短、口语化的中文回答，不要用 Markdown、列表、表格和代码块。）'**
-  String get speechCallHint;
-
-  /// No description provided for @speechCallCutNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'（你说到「{heard}」时我打断了你，后面的我没听到。）'**
-  String speechCallCutNote(String heard);
-
-  /// No description provided for @speechCallCutEarly.
-  ///
-  /// In zh, this message translates to:
-  /// **'（你刚开口我就打断了你，这条回答我没听到。）'**
-  String get speechCallCutEarly;
-
-  /// No description provided for @speechCallCue.
-  ///
-  /// In zh, this message translates to:
-  /// **'思考提示音'**
-  String get speechCallCue;
-
-  /// No description provided for @speechCallCueHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'回答一时没出声时，轻响一声表示还在想'**
-  String get speechCallCueHint;
-
-  /// No description provided for @speechCallBackground.
-  ///
-  /// In zh, this message translates to:
-  /// **'后台保持通话'**
-  String get speechCallBackground;
-
-  /// No description provided for @speechCallBackgroundHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'切到其他应用或锁屏时继续通话；关闭后或系统收回后台权限时会结束'**
-  String get speechCallBackgroundHint;
-
   /// No description provided for @speechLiveSection.
   ///
   /// In zh, this message translates to:
@@ -40383,7 +40281,7 @@ abstract class L10n {
   /// No description provided for @speechLiveSystemReadyNote.
   ///
   /// In zh, this message translates to:
-  /// **'由鸿蒙系统提供，不用下载模型，通话时自动使用'**
+  /// **'由鸿蒙系统提供，不用下载模型，语音输入时自动使用'**
   String get speechLiveSystemReadyNote;
 
   /// No description provided for @speechLiveSystemBusy.
@@ -40407,19 +40305,19 @@ abstract class L10n {
   /// No description provided for @speechLiveSystemFooter.
   ///
   /// In zh, this message translates to:
-  /// **'实时字幕和插话判断由鸿蒙系统本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。'**
+  /// **'实时字幕由鸿蒙系统本地完成。\n\n最终识别仍用上方所选方式，选云端时会上传录音。'**
   String get speechLiveSystemFooter;
 
   /// No description provided for @speechLiveAbsentNote.
   ///
   /// In zh, this message translates to:
-  /// **'下载后支持通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行'**
+  /// **'下载后语音输入支持边说边出字。约 {mb}，纯本地运行'**
   String speechLiveAbsentNote(String mb);
 
   /// No description provided for @speechLiveReadyNote.
   ///
   /// In zh, this message translates to:
-  /// **'已占用 {mb}，通话时自动使用'**
+  /// **'已占用 {mb}，语音输入时自动使用'**
   String speechLiveReadyNote(String mb);
 
   /// No description provided for @speechLiveBlocked.
@@ -40431,13 +40329,13 @@ abstract class L10n {
   /// No description provided for @speechLiveBlockedNote.
   ///
   /// In zh, this message translates to:
-  /// **'在本机运行时异常，实时字幕已停用（不影响通话）。可删除后重新下载再试。'**
+  /// **'在本机运行时异常，实时字幕已停用（不影响普通语音识别）。可删除后重新下载再试。'**
   String get speechLiveBlockedNote;
 
   /// No description provided for @speechLiveFooter.
   ///
   /// In zh, this message translates to:
-  /// **'实时字幕和插话判断均在本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。'**
+  /// **'实时字幕在本地完成。\n\n最终识别仍用上方所选方式，选云端时会上传录音。'**
   String get speechLiveFooter;
 
   /// No description provided for @speechLiveDeleteTitle.
@@ -40449,290 +40347,8 @@ abstract class L10n {
   /// No description provided for @speechLiveDeleteBody.
   ///
   /// In zh, this message translates to:
-  /// **'删除后通话不再显示实时字幕，随时可以重新下载。'**
+  /// **'删除后语音输入不再显示实时字幕，随时可以重新下载。'**
   String get speechLiveDeleteBody;
-
-  /// No description provided for @speechCallStarting.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在接通'**
-  String get speechCallStarting;
-
-  /// No description provided for @speechCallListening.
-  ///
-  /// In zh, this message translates to:
-  /// **'在听'**
-  String get speechCallListening;
-
-  /// No description provided for @speechCallHearing.
-  ///
-  /// In zh, this message translates to:
-  /// **'你在说'**
-  String get speechCallHearing;
-
-  /// No description provided for @speechCallThinking.
-  ///
-  /// In zh, this message translates to:
-  /// **'想一想'**
-  String get speechCallThinking;
-
-  /// No description provided for @speechCallSpeaking.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在说，轻点光球可以跳过'**
-  String get speechCallSpeaking;
-
-  /// No description provided for @speechCallMuted.
-  ///
-  /// In zh, this message translates to:
-  /// **'已静音'**
-  String get speechCallMuted;
-
-  /// No description provided for @speechCallEnded.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话已结束'**
-  String get speechCallEnded;
-
-  /// No description provided for @speechCallEndPermission.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有麦克风权限'**
-  String get speechCallEndPermission;
-
-  /// No description provided for @speechCallEndMicrophone.
-  ///
-  /// In zh, this message translates to:
-  /// **'麦克风被占用或打不开'**
-  String get speechCallEndMicrophone;
-
-  /// No description provided for @speechCallEndNoRecognizerSignedIn.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。'**
-  String get speechCallEndNoRecognizerSignedIn;
-
-  /// No description provided for @speechCallEndNoRecognizer.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话需要语音识别：登录 DeepSeek 账号、填 API Key 或下载语音模型。'**
-  String get speechCallEndNoRecognizer;
-
-  /// No description provided for @speechCallEndBackground.
-  ///
-  /// In zh, this message translates to:
-  /// **'切到后台时通话会结束'**
-  String get speechCallEndBackground;
-
-  /// No description provided for @speechCallEndFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'录音出错，通话已结束'**
-  String get speechCallEndFailed;
-
-  /// No description provided for @speechCallSendFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没发出去，再说一次'**
-  String get speechCallSendFailed;
-
-  /// No description provided for @speechCallSkipHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'跳过这段回答'**
-  String get speechCallSkipHint;
-
-  /// No description provided for @speechCallTranscript.
-  ///
-  /// In zh, this message translates to:
-  /// **'字幕'**
-  String get speechCallTranscript;
-
-  /// No description provided for @speechCallTranscriptHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次通话的全部字幕'**
-  String get speechCallTranscriptHint;
-
-  /// No description provided for @speechCallTranscriptEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没开口。你们说的话会一句句记在这里。'**
-  String get speechCallTranscriptEmpty;
-
-  /// No description provided for @speechCallTranscriptCut.
-  ///
-  /// In zh, this message translates to:
-  /// **'你在这里插话'**
-  String get speechCallTranscriptCut;
-
-  /// No description provided for @speechCallMute.
-  ///
-  /// In zh, this message translates to:
-  /// **'静音'**
-  String get speechCallMute;
-
-  /// No description provided for @speechCallUnmute.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消静音'**
-  String get speechCallUnmute;
-
-  /// No description provided for @speechCallHangUp.
-  ///
-  /// In zh, this message translates to:
-  /// **'挂断'**
-  String get speechCallHangUp;
-
-  /// No description provided for @speechCallSpeakerOn.
-  ///
-  /// In zh, this message translates to:
-  /// **'免提'**
-  String get speechCallSpeakerOn;
-
-  /// No description provided for @speechCallEarpiece.
-  ///
-  /// In zh, this message translates to:
-  /// **'听筒'**
-  String get speechCallEarpiece;
-
-  /// No description provided for @speechBackdropTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话背景'**
-  String get speechBackdropTitle;
-
-  /// No description provided for @speechCallSettings.
-  ///
-  /// In zh, this message translates to:
-  /// **'通话设置'**
-  String get speechCallSettings;
-
-  /// No description provided for @speechCallPause.
-  ///
-  /// In zh, this message translates to:
-  /// **'停顿多久算说完'**
-  String get speechCallPause;
-
-  /// No description provided for @speechCallPauseQuick.
-  ///
-  /// In zh, this message translates to:
-  /// **'快'**
-  String get speechCallPauseQuick;
-
-  /// No description provided for @speechCallPauseNormal.
-  ///
-  /// In zh, this message translates to:
-  /// **'适中'**
-  String get speechCallPauseNormal;
-
-  /// No description provided for @speechCallPausePatient.
-  ///
-  /// In zh, this message translates to:
-  /// **'耐心'**
-  String get speechCallPausePatient;
-
-  /// No description provided for @speechCallPauseHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'说话爱停顿、常被她抢话，就选「耐心」；嫌她接得慢，选「快」。'**
-  String get speechCallPauseHint;
-
-  /// No description provided for @speechCallSpeechSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'声音和识别'**
-  String get speechCallSpeechSection;
-
-  /// No description provided for @speechCallVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'她的声音'**
-  String get speechCallVoice;
-
-  /// No description provided for @speechCallSpeechHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'改了从下一句开始生效。'**
-  String get speechCallSpeechHint;
-
-  /// No description provided for @speechBackdropSea.
-  ///
-  /// In zh, this message translates to:
-  /// **'深海'**
-  String get speechBackdropSea;
-
-  /// No description provided for @speechBackdropImage.
-  ///
-  /// In zh, this message translates to:
-  /// **'我的图片'**
-  String get speechBackdropImage;
-
-  /// No description provided for @speechBackdropImagePick.
-  ///
-  /// In zh, this message translates to:
-  /// **'选一张图'**
-  String get speechBackdropImagePick;
-
-  /// No description provided for @speechBackdropCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴'**
-  String get speechBackdropCompanion;
-
-  /// No description provided for @speechBackdropHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'图片会虚化、压暗，字幕看得清。选伙伴时，她会跟着声音说话。'**
-  String get speechBackdropHint;
-
-  /// No description provided for @speechBackdropHintChange.
-  ///
-  /// In zh, this message translates to:
-  /// **'再点一次「我的图片」可以换一张。选伙伴时，她会跟着声音说话。'**
-  String get speechBackdropHintChange;
-
-  /// No description provided for @speechBackdropNoCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'先在伙伴小屋里请她住进来，才能把她放进通话里。'**
-  String get speechBackdropNoCompanion;
-
-  /// No description provided for @speechBackdropReplace.
-  ///
-  /// In zh, this message translates to:
-  /// **'换一张图'**
-  String get speechBackdropReplace;
-
-  /// No description provided for @speechBackdropPickFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这张图用不了，换一张试试'**
-  String get speechBackdropPickFailed;
-
-  /// No description provided for @speechCallVisual.
-  ///
-  /// In zh, this message translates to:
-  /// **'光效'**
-  String get speechCallVisual;
-
-  /// No description provided for @speechCallVisualRing.
-  ///
-  /// In zh, this message translates to:
-  /// **'光环'**
-  String get speechCallVisualRing;
-
-  /// No description provided for @speechCallVisualMono.
-  ///
-  /// In zh, this message translates to:
-  /// **'细线'**
-  String get speechCallVisualMono;
-
-  /// No description provided for @speechCallVisualGlass.
-  ///
-  /// In zh, this message translates to:
-  /// **'光球'**
-  String get speechCallVisualGlass;
 
   /// No description provided for @speechInsecure.
   ///

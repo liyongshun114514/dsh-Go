@@ -1670,9 +1670,6 @@ class L10nZh extends L10n {
   String get activityTipEditResend => '长按已发消息，可编辑后重发';
 
   @override
-  String get activityTipVoiceCall => '点「+」开语音通话，随时插话';
-
-  @override
   String get activityTipReadAloud => '回复下方点朗读，边听边忙活';
 
   @override
@@ -20253,7 +20250,7 @@ class L10nZh extends L10n {
   String get searchKwPerformance => '省电,流畅,卡顿,发热,轻量,完整';
 
   @override
-  String get searchKwVoice => '语音识别,麦克风,听写,说话,语音,朗读,语音通话,打电话,TTS,声音';
+  String get searchKwVoice => '语音识别,麦克风,听写,说话,语音,朗读,TTS,声音';
 
   @override
   String get searchKwVoiceReading => '朗读,朗读的声音,TTS,音色,海星,暗潮,声音';
@@ -21823,7 +21820,7 @@ class L10nZh extends L10n {
   String get speechReadSection => '朗读';
 
   @override
-  String get speechReadFooter => '回复下方的朗读键、伙伴小屋和语音通话都用这个声音。';
+  String get speechReadFooter => '回复下方的朗读键和伙伴小屋都用这个声音。';
 
   @override
   String get speechVoiceTitle => '朗读的声音';
@@ -21907,56 +21904,6 @@ class L10nZh extends L10n {
   String get speechCloudNotSetUp => '还没设置云端识别服务';
 
   @override
-  String get speechCallTile => '语音通话';
-
-  @override
-  String get speechCallSection => '语音通话';
-
-  @override
-  String get speechCallFooter => '通话时说完一句停一下，就会发出去；回答边写边读。';
-
-  @override
-  String get speechCallBargeIn => '插话打断';
-
-  @override
-  String get speechCallBargeInHint => 'AI 说话时你一开口，它先轻下来；「嗯」「对」它接着说，说别的它就停下听你';
-
-  @override
-  String get speechCallSpoken => '口语回答';
-
-  @override
-  String get speechCallSpokenHint => '通话的第一条消息会请 AI 简短、口语化地回答';
-
-  @override
-  String get speechCallSpeaker => '默认免提';
-
-  @override
-  String get speechCallSpeakerHint => '接上耳机时总用耳机';
-
-  @override
-  String get speechCallHint => '（这是语音通话，我说的话由语音识别转成文字。请用简短、口语化的中文回答，不要用 Markdown、列表、表格和代码块。）';
-
-  @override
-  String speechCallCutNote(String heard) {
-    return '（你说到「$heard」时我打断了你，后面的我没听到。）';
-  }
-
-  @override
-  String get speechCallCutEarly => '（你刚开口我就打断了你，这条回答我没听到。）';
-
-  @override
-  String get speechCallCue => '思考提示音';
-
-  @override
-  String get speechCallCueHint => '回答一时没出声时，轻响一声表示还在想';
-
-  @override
-  String get speechCallBackground => '后台保持通话';
-
-  @override
-  String get speechCallBackgroundHint => '切到其他应用或锁屏时继续通话；关闭后或系统收回后台权限时会结束';
-
-  @override
   String get speechLiveSection => '实时字幕';
 
   @override
@@ -21966,7 +21913,7 @@ class L10nZh extends L10n {
   String get speechLiveSystemName => '系统识别（普通话）';
 
   @override
-  String get speechLiveSystemReadyNote => '由鸿蒙系统提供，不用下载模型，通话时自动使用';
+  String get speechLiveSystemReadyNote => '由鸿蒙系统提供，不用下载模型，语音输入时自动使用';
 
   @override
   String get speechLiveSystemBusy => '使用中';
@@ -21980,174 +21927,32 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get speechLiveSystemFooter => '实时字幕和插话判断由鸿蒙系统本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。';
+  String get speechLiveSystemFooter => '实时字幕由鸿蒙系统本地完成。\n\n最终识别仍用上方所选方式，选云端时会上传录音。';
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return '下载后支持通话边说边出字、插话打断更灵敏。约 $mb，纯本地运行';
+    return '下载后语音输入支持边说边出字。约 $mb，纯本地运行';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return '已占用 $mb，通话时自动使用';
+    return '已占用 $mb，语音输入时自动使用';
   }
 
   @override
   String get speechLiveBlocked => '已停用';
 
   @override
-  String get speechLiveBlockedNote => '在本机运行时异常，实时字幕已停用（不影响通话）。可删除后重新下载再试。';
+  String get speechLiveBlockedNote => '在本机运行时异常，实时字幕已停用（不影响普通语音识别）。可删除后重新下载再试。';
 
   @override
-  String get speechLiveFooter => '实时字幕和插话判断均在本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。';
+  String get speechLiveFooter => '实时字幕在本地完成。\n\n最终识别仍用上方所选方式，选云端时会上传录音。';
 
   @override
   String get speechLiveDeleteTitle => '删除流式识别模型？';
 
   @override
-  String get speechLiveDeleteBody => '删除后通话不再显示实时字幕，随时可以重新下载。';
-
-  @override
-  String get speechCallStarting => '正在接通';
-
-  @override
-  String get speechCallListening => '在听';
-
-  @override
-  String get speechCallHearing => '你在说';
-
-  @override
-  String get speechCallThinking => '想一想';
-
-  @override
-  String get speechCallSpeaking => '正在说，轻点光球可以跳过';
-
-  @override
-  String get speechCallMuted => '已静音';
-
-  @override
-  String get speechCallEnded => '通话已结束';
-
-  @override
-  String get speechCallEndPermission => '没有麦克风权限';
-
-  @override
-  String get speechCallEndMicrophone => '麦克风被占用或打不开';
-
-  @override
-  String get speechCallEndNoRecognizerSignedIn =>
-      '无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。';
-
-  @override
-  String get speechCallEndNoRecognizer => '通话需要语音识别：登录 DeepSeek 账号、填 API Key 或下载语音模型。';
-
-  @override
-  String get speechCallEndBackground => '切到后台时通话会结束';
-
-  @override
-  String get speechCallEndFailed => '录音出错，通话已结束';
-
-  @override
-  String get speechCallSendFailed => '没发出去，再说一次';
-
-  @override
-  String get speechCallSkipHint => '跳过这段回答';
-
-  @override
-  String get speechCallTranscript => '字幕';
-
-  @override
-  String get speechCallTranscriptHint => '这次通话的全部字幕';
-
-  @override
-  String get speechCallTranscriptEmpty => '还没开口。你们说的话会一句句记在这里。';
-
-  @override
-  String get speechCallTranscriptCut => '你在这里插话';
-
-  @override
-  String get speechCallMute => '静音';
-
-  @override
-  String get speechCallUnmute => '取消静音';
-
-  @override
-  String get speechCallHangUp => '挂断';
-
-  @override
-  String get speechCallSpeakerOn => '免提';
-
-  @override
-  String get speechCallEarpiece => '听筒';
-
-  @override
-  String get speechBackdropTitle => '通话背景';
-
-  @override
-  String get speechCallSettings => '通话设置';
-
-  @override
-  String get speechCallPause => '停顿多久算说完';
-
-  @override
-  String get speechCallPauseQuick => '快';
-
-  @override
-  String get speechCallPauseNormal => '适中';
-
-  @override
-  String get speechCallPausePatient => '耐心';
-
-  @override
-  String get speechCallPauseHint => '说话爱停顿、常被她抢话，就选「耐心」；嫌她接得慢，选「快」。';
-
-  @override
-  String get speechCallSpeechSection => '声音和识别';
-
-  @override
-  String get speechCallVoice => '她的声音';
-
-  @override
-  String get speechCallSpeechHint => '改了从下一句开始生效。';
-
-  @override
-  String get speechBackdropSea => '深海';
-
-  @override
-  String get speechBackdropImage => '我的图片';
-
-  @override
-  String get speechBackdropImagePick => '选一张图';
-
-  @override
-  String get speechBackdropCompanion => '伙伴';
-
-  @override
-  String get speechBackdropHint => '图片会虚化、压暗，字幕看得清。选伙伴时，她会跟着声音说话。';
-
-  @override
-  String get speechBackdropHintChange => '再点一次「我的图片」可以换一张。选伙伴时，她会跟着声音说话。';
-
-  @override
-  String get speechBackdropNoCompanion => '先在伙伴小屋里请她住进来，才能把她放进通话里。';
-
-  @override
-  String get speechBackdropReplace => '换一张图';
-
-  @override
-  String get speechBackdropPickFailed => '这张图用不了，换一张试试';
-
-  @override
-  String get speechCallVisual => '光效';
-
-  @override
-  String get speechCallVisualRing => '光环';
-
-  @override
-  String get speechCallVisualMono => '细线';
-
-  @override
-  String get speechCallVisualGlass => '光球';
+  String get speechLiveDeleteBody => '删除后语音输入不再显示实时字幕，随时可以重新下载。';
 
   @override
   String get speechInsecure => '服务地址非 HTTPS，为防泄露不会发送 Key。';
