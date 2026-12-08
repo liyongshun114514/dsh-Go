@@ -1,4 +1,4 @@
-package io.github.liyongshun114514.dsh_app.phone
+package io.github.ccch1mneyyy.dsh_app.phone
 
 /**
  * The person-editable part of the rules: apps the agent may neither read nor

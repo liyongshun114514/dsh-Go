@@ -100,7 +100,9 @@ jobs:
             --no-companion \
             --no-star \
             -- \
-            --dart-define=DSH_UPDATE_REPO=liyongshun114514/dsh-Go
+            --dart-define=DSH_UPDATE_REPO=liyongshun114514/dsh-Go \
+            --dart-define=DSH_UPDATE_MIRROR= \
+            --dart-define=DSH_UPDATE_FEED=
 
       - name: Upload the Android APK
         uses: actions/upload-artifact@v4
