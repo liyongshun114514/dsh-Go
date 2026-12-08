@@ -112,11 +112,11 @@ class CompanionAgentAttachment {
 
   Future<CompanionMemoryOwner> openMemory() =>
       isAttached ? _visit.openMemory() : Future.error(const DshClosedException('Companion window closed'));
-  Future<void> submit(String raw, {String? assistantPage, bool returnToApp = false, bool voiceCall = false}) async {
+  Future<void> submit(String raw, {String? assistantPage, bool returnToApp = false}) async {
     if (isAttached) {
       await _visit.submit(
         raw,
-        inputWindow: voiceCall ? 'voice' : 'room',
+        inputWindow: 'room',
         origin: _window.ui,
         handoff: _window.mapHandoff,
         originCurrent: () => isAttached,

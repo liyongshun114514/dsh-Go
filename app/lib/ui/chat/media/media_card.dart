@@ -1,6 +1,6 @@
 // The card a generated batch gets in the chat (docs/design/media-generation.md
 // §5.1–§5.3): the pictures in their grid, 「AI 生成 · 模型 · 比例 · 约 ¥x」 under
-// them, then save · share · regenerate · ⋯. The files are the host's; they are
+// them, then save · share · ⋯. The files are the host's; they are
 // read like reply images (in place on this phone's engine, downloaded once
 // from a remote host), drawn at their shown size, and saved and shared from
 // the original bytes.
@@ -10,7 +10,7 @@
 //  │               （图片）             │   H = min(480, 0.6 × window)
 //  ╰────────────────────────────────────╯
 //  AI 生成 · Seedream 5.0 · 1:1 · 约 ¥0.30   8 below, 13, tertiary
-//  ⤓    ⇪    ↻    ⋯                          4 below, 20 icons 16 apart
+//  ⤓    ⇪    ⋯                               4 below, 20 icons 16 apart
 // ```
 //
 // Video uses a supplied or locally extracted poster and opens the native viewer.
@@ -36,7 +36,6 @@ import '../../common/app_sheet.dart';
 import '../../common/bleed.dart';
 import '../../common/brief_notice.dart';
 import '../../fx/image_gen/image_generation.dart';
-import '../../settings/media_settings_page.dart' show MediaSettingsPage;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../artifact_preview.dart' show ArtifactPreviewPage;
@@ -50,33 +49,25 @@ import 'media_image_feedback.dart';
 import 'media_viewer.dart';
 import 'media_video_viewer.dart';
 
-/// What the chat lends a card: generate again, or take a picture back into
-/// generation mode. Null fields leave their actions out.
+/// What the chat lends a card: take a picture back into the composer or the
+/// tray. Null fields leave their actions out.
 class MediaCardActions extends InheritedWidget {
-  const MediaCardActions({super.key, this.regenerate, this.revise, this.edit, this.makeVideo, required super.child});
+  const MediaCardActions({super.key, this.revise, this.edit, required super.child});
 
-  /// ↻: the same request again.
-  final void Function(MediaMeta meta)? regenerate;
 
-  /// 修改 on a refused description: it goes back into the composer, in
-  /// generation mode.
+  /// 修改 on a refused description: it goes back into the composer as text.
   final void Function(MediaMeta meta)? revise;
 
-  /// ⋯ › 编辑: into generation mode with [MediaItem] in the tray.
+  /// ⋯ › 编辑: [MediaItem] into the tray as an ordinary attachment.
   final void Function(MediaMeta meta, MediaItem item)? edit;
 
-  /// ⋯ › 做成视频: video mode, the picture as its first frame.
-  final void Function(MediaMeta meta, MediaItem item)? makeVideo;
 
   static MediaCardActions? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MediaCardActions>();
 
   @override
   bool updateShouldNotify(MediaCardActions oldWidget) =>
-      regenerate != oldWidget.regenerate ||
-      revise != oldWidget.revise ||
-      edit != oldWidget.edit ||
-      makeVideo != oldWidget.makeVideo;
+      revise != oldWidget.revise || edit != oldWidget.edit;
 }
 
 /// The card's measured spacing; `test/media/media_card_test.dart` checks it.
@@ -599,8 +590,7 @@ class _StateBox extends StatelessWidget {
     );
   }
 
-  /// The way on from a failure (§5.3): 修改 for a refused description,
-  /// 去设置 for a key or a limit. Elsewhere ↻ below the card is the way.
+  /// The way on from a failure (§5.3): 修改 for a refused description.
   Widget? _failureAction(BuildContext context) {
     final l10n = context.l10n;
     final (String label, VoidCallback onPressed) action;
@@ -609,12 +599,8 @@ class _StateBox extends StatelessWidget {
         final revise = MediaCardActions.maybeOf(context)?.revise;
         if (revise == null || (meta.prompt?.trim() ?? '').isEmpty) return null;
         action = (l10n.mediaRevise, () => revise(meta));
-      case 'auth' || 'unauthorized' || 'quota' || 'daily-limit':
-        action = (
-          l10n.chatGoToSettings,
-          () =>
-              unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaSettingsPage()))),
-        );
+      // A key or a limit is the plugin's own business now: no dedicated
+      // 图像与视频 page to send anyone to, so the card just states it.
       default:
         return null;
     }
@@ -717,7 +703,7 @@ String fitMediaMetaLine({
   return best <= 0 ? compose(null) : compose('${chars.take(best).join().trimRight()}…');
 }
 
-/// Save · share · regenerate · ⋯, the reply action bar's look. Several
+/// Save · share · ⋯, the reply action bar's look. Several
 /// pictures: save and share take them all.
 class MediaActionRow extends ConsumerStatefulWidget {
   const MediaActionRow({super.key, required this.meta, required this.sessionId});
@@ -770,7 +756,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
           ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: muted))
           : Icon(icon),
     );
-    final regenerate = actions?.regenerate;
     final failed = _meta.status == MediaStatus.failed;
     return Bleed(
       horizontal: 8,
@@ -785,7 +770,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
               () => unawaited(shareMediaItems(context, ref, widget.sessionId, _meta.items)),
             ),
           ],
-          if (regenerate != null) key(AppIcons.regenerate, l10n.mediaRegenerate, () => regenerate(_meta)),
           key(AppIcons.more, l10n.commonMore, () => unawaited(_more(actions))),
         ],
       ),
@@ -798,13 +782,11 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
     final first = meta.items.where((i) => !i.isVideo).firstOrNull;
     final prompt = meta.promptToCopy;
     final edit = actions?.edit;
-    final makeVideo = actions?.makeVideo;
     final picked = await showAppSheetMenu(
       context,
       preview: MenuTextPreview(meta.prompt ?? l10n.mediaAiGenerated),
       items: [
         if (first != null && edit != null) (AppIcons.mediaEdit, l10n.mediaEdit, 'edit'),
-        if (first != null && makeVideo != null) (AppIcons.generateVideo, l10n.mediaMakeVideo, 'video'),
         if (prompt != null && prompt.isNotEmpty) (AppIcons.copy, l10n.mediaCopyPrompt, 'copy'),
         if (meta.items.isNotEmpty) (AppIcons.folderOpen, l10n.mediaShowInFiles, 'files'),
         if (meta.items.any((i) => i.isVideo)) (AppIcons.openWith, l10n.mediaOpenElsewhere, 'open'),
@@ -815,8 +797,6 @@ class _MediaActionRowState extends ConsumerState<MediaActionRow> {
     switch (picked) {
       case 'edit':
         edit!(meta, first!);
-      case 'video':
-        makeVideo!(meta, first!);
       case 'copy':
         await copyMessage(context, prompt!);
       case 'files':

@@ -1,13 +1,11 @@
 // Dart side of `dsh/speech` (android/.../speech/SpeechPlugin.kt): PCM streams
-// played as they arrive, and the microphone during a voice call cut into
-// utterances. One stream plays at a time; opening one stops the one before.
+// played as they arrive. One stream plays at a time; opening one stops the
+// one before.
 
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../state/android_features.dart';
 
 sealed class SpeechAudioEvent {
   const SpeechAudioEvent();
@@ -29,75 +27,13 @@ final class PlayLevel extends SpeechAudioEvent {
   final double value;
 }
 
-/// The person started speaking; [over] the app's own voice (which, with
-/// barge-in on, has already stopped).
-final class SpeechStart extends SpeechAudioEvent {
-  const SpeechStart({required this.over});
-  final bool over;
-}
-
-/// One utterance, as a 16 kHz mono WAV, once the person paused.
-final class Utterance extends SpeechAudioEvent {
-  const Utterance(this.wav, this.duration);
-  final Uint8List wav;
-  final Duration duration;
-}
-
-/// The microphone's level (0–1) during a call.
-final class MicLevel extends SpeechAudioEvent {
-  const MicLevel(this.value);
-  final double value;
-}
-
-final class CallError extends SpeechAudioEvent {
-  const CallError(this.reason);
-  final String reason;
-}
-
-/// Native side started or lost background continuation for the active call.
-final class CallBackgroundEvent extends SpeechAudioEvent {
-  const CallBackgroundEvent({required this.active});
-  final bool active;
-}
-
-/// User tapped a control on the ongoing call notification (mute / hang up).
-final class CallActionEvent extends SpeechAudioEvent {
-  const CallActionEvent(this.action, {this.muted});
-  final String action;
-  final bool? muted;
-}
-
-/// How long the person may pause before what they said counts as finished
-/// (通话设置 → 停顿多久算说完): 快 is how calls were before it was a choice.
-enum CallPause {
-  quick(Duration.zero),
-  normal(Duration(milliseconds: 400)),
-  patient(Duration(milliseconds: 1000));
-
-  const CallPause(this.longer);
-
-  /// How much longer than 快 a finished utterance takes to come through
-  /// (its trailing quiet: TurnPause.doneMs on the native side).
-  final Duration longer;
-}
-
-enum CallStart { ok, permission, microphone, unavailable }
-
 class SpeechAudio {
-  SpeechAudio([MethodChannel? channel]) : this._(channel, false);
-  SpeechAudio.ohos([MethodChannel? channel]) : this._(channel, true);
-
-  SpeechAudio._(MethodChannel? channel, this.requiresSpeakerAck)
-    : _channel = channel ?? const MethodChannel('dsh/speech') {
+  SpeechAudio([MethodChannel? channel]) : _channel = channel ?? const MethodChannel('dsh/speech') {
     _channel.setMethodCallHandler(_heard);
   }
 
   final MethodChannel _channel;
   final _events = StreamController<SpeechAudioEvent>.broadcast();
-
-  /// OH rejects a retired or unavailable route. Its caller must retain that
-  /// failure and commit only a current native acknowledgement.
-  final bool requiresSpeakerAck;
 
   Stream<SpeechAudioEvent> get events => _events.stream;
 
@@ -112,18 +48,6 @@ class SpeechAudio {
         _ => null,
       },
       'playLevel' when args['id'] is String => PlayLevel(args['id'] as String, value()),
-      'speechStart' => SpeechStart(over: args['over'] == true),
-      'utterance' when args['wav'] is Uint8List => Utterance(
-        args['wav'] as Uint8List,
-        Duration(milliseconds: (args['ms'] as num?)?.toInt() ?? 0),
-      ),
-      'micLevel' => MicLevel(value()),
-      'callError' => CallError('${args['reason']}'),
-      'callBackground' => CallBackgroundEvent(active: args['active'] == true),
-      'callAction' when args['action'] is String => CallActionEvent(
-        args['action'] as String,
-        muted: args['muted'] is bool ? args['muted'] as bool : null,
-      ),
       _ => null,
     };
     if (event != null && !_events.isClosed) _events.add(event);
@@ -139,10 +63,9 @@ class SpeechAudio {
     }
   }
 
-  /// Opens stream [id] of PCM16 mono at [rate]; [call] plays it as the voice
-  /// of a call, [levels] reports its loudness. False when it can't play.
-  Future<bool> open(String id, {int rate = 24000, bool call = false, bool levels = false}) async =>
-      await _invoke<bool>('open', {'id': id, 'rate': rate, 'call': call, 'levels': levels}) ?? false;
+  /// Opens stream [id] of PCM16 mono at [rate]. False when it can't play.
+  Future<bool> open(String id, {int rate = 24000}) async =>
+      await _invoke<bool>('open', {'id': id, 'rate': rate}) ?? false;
 
   /// Queues [bytes] on stream [id]; the bytes now waiting to play, or -1 when
   /// the stream is gone.
@@ -161,72 +84,6 @@ class SpeechAudio {
   Future<void> stopChecked() => _channel.invokeMethod<void>('stop');
   Future<void> endChecked(String id) => _channel.invokeMethod<void>('end', {'id': id});
 
-  /// Stream [id] quieter while the person may be speaking over it, or back to full.
-  Future<void> duck(String id, bool on) => _invoke<void>('duck', {'id': id, 'on': on});
-
-  Future<CallStart> startCall({
-    required bool bargeIn,
-    CallPause pause = CallPause.normal,
-    bool background = false,
-    String? title,
-  }) async => switch (await _invoke<String>('callStart', {
-    'bargeIn': bargeIn,
-    'pause': pause.name,
-    if (background) 'background': true,
-    if (title != null && title.isNotEmpty) 'title': title,
-  })) {
-    'ok' => CallStart.ok,
-    'permission' => CallStart.permission,
-    'microphone' => CallStart.microphone,
-    _ => CallStart.unavailable,
-  };
-
-  /// OH's call starts with the current mute choice before publishing any audio.
-  /// Keeping this separate preserves existing startCall overrides and payloads.
-  Future<CallStart> startCallMuted({
-    required bool bargeIn,
-    required bool muted,
-    CallPause pause = CallPause.normal,
-    bool background = false,
-    String? title,
-  }) async => switch (await _invoke<String>('callStart', {
-    'bargeIn': bargeIn,
-    'pause': pause.name,
-    'muted': muted,
-    if (background) 'background': true,
-    if (title != null && title.isNotEmpty) 'title': title,
-  })) {
-    'ok' => CallStart.ok,
-    'permission' => CallStart.permission,
-    'microphone' => CallStart.microphone,
-    _ => CallStart.unavailable,
-  };
-
-  /// Enables or disables background continuation for the active call.
-  Future<bool> callBackground(bool on, {String? title}) async =>
-      await _invoke<bool>('callBackground', {'on': on, if (title != null && title.isNotEmpty) 'title': title}) ?? false;
-
-  Future<void> stopCall() => _invoke<void>('callStop');
-  Future<void> mute(bool on) => _invoke<void>('callMute', {'on': on});
-  Future<void> bargeIn(bool on) => _invoke<void>('callBargeIn', {'on': on});
-
-  /// How long a pause ends what the person says, from now on in this call.
-  Future<void> callPause(CallPause pause) => _invoke<void>('callPause', {'pause': pause.name});
-
-  /// Another player of the app's voice (the phone's own text-to-speech, a
-  /// fetched file) started or stopped: the call listens more strictly meanwhile.
-  Future<void> playing(bool on) => _invoke<void>('callPlaying', {'on': on});
-
-  /// Loudspeaker or not; the answer is what is in effect.
-  Future<bool> speaker(bool on) async {
-    if (!requiresSpeakerAck) return await _invoke<bool>('callSpeaker', {'on': on}) ?? on;
-    final accepted = await _channel.invokeMethod<bool>('callSpeaker', {'on': on});
-    if (accepted == null) {
-      throw PlatformException(code: 'speech-output', message: 'speaker acknowledgement missing');
-    }
-    return accepted;
-  }
-
   void dispose() {
     _channel.setMethodCallHandler(null);
     unawaited(_events.close());
@@ -234,7 +91,7 @@ class SpeechAudio {
 }
 
 final speechAudioProvider = Provider<SpeechAudio>((ref) {
-  final audio = ref.watch(operatingSystemProvider) == 'ohos' ? SpeechAudio.ohos() : SpeechAudio();
+  final audio = SpeechAudio();
   ref.onDispose(audio.dispose);
   return audio;
 });

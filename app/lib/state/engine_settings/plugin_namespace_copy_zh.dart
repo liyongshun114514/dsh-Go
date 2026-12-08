@@ -5,7 +5,6 @@ import 'schema_fields.dart';
 // l10n:keep-begin Chinese-only data; namespace_copy excludes this table in English.
 const pluginNamespaceTitlesZh = <String, String>{
   'dsh-context': '上下文管理',
-  'imagegen': '图像生成工作台',
   'auto-review': 'AI 自动审查',
   'furongjun1999-dsh-memory': '灵枢记忆',
   'agent-teams': '代理团队',
@@ -80,24 +79,8 @@ const pluginNamespaceCopyZh = <String, Map<String, FieldCopy>>{
     'promptPrefix': FieldCopy(label: '系统提示词前缀', hint: '拼接在系统提示词之前'),
     'promptSuffix': FieldCopy(label: '系统提示词后缀', hint: '拼接在系统提示词之后'),
   },
-  // @dickpy/dsh-imagegen 1.10.0; bundle row: imagegen.
-  'imagegen': {
-    'enabled': FieldCopy(label: '启用插件', hint: '关闭后生图面板不可用'),
-    'announceToAgent': FieldCopy(label: '向 Agent 播报本插件', hint: '将能力写入系统提示词'),
-    'allowAgentImageGeneration': FieldCopy(
-      label: '允许 Agent 调用生图',
-      hint: '侧边栏工作台不受此开关影响',
-    ),
-    'channels': FieldCopy(label: '提供方渠道', hint: '图像服务与模型配置'),
-    'defaultChannelId': FieldCopy(label: '默认渠道 ID'),
-    'defaultModel': FieldCopy(label: '默认模型'),
-    'promptApiUrl': FieldCopy(label: '对话 API 地址'),
-    'promptApiKey': FieldCopy(label: '对话 API 密钥（可选）'),
-    'promptModel': FieldCopy(label: '对话模型'),
-    'localStoragePath': FieldCopy(label: '本地图片存储目录'),
-    'storageEnabled': FieldCopy(label: '启用对象存储同步', hint: '本地图片异步同步到对象存储'),
-    'storageEndpoint': FieldCopy(label: '接口地址（含存储桶）'),
-  },
+  // @dickpy/dsh-imagegen (bundle row `imagegen`) is not carried by the Android
+  // runtime and has no built-in install entry here; its copy was removed with it.
   // dsh-auto-review 0.15.0; bundle row: auto-review.
   'auto-review': {
     'enableByDefault': FieldCopy(label: '默认启用自动审查'),

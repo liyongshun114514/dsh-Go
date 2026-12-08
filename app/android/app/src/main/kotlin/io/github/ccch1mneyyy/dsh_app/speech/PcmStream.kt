@@ -27,7 +27,6 @@ import kotlin.math.min
 class PcmStream(
     val id: String,
     private val rate: Int,
-    val call: Boolean,
     private val levels: Boolean,
     private val main: Handler,
     private val listener: Listener,
@@ -61,7 +60,7 @@ class PcmStream(
             AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(if (call) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build(),
                 )
@@ -107,11 +106,6 @@ class PcmStream(
         if (stopped || finished) return
         finished = true
         queue.offer(END)
-    }
-
-    /** Quieter while the person may be speaking over it ([on]), or back to full. */
-    fun duck(on: Boolean) {
-        runCatching { track?.setVolume(if (on) DUCKED else 1f) }
     }
 
     /** Silence now. Safe from any thread; the writer releases the track. */
@@ -226,8 +220,5 @@ class PcmStream(
     private companion object {
         val END = ByteArray(0)
         const val LEVEL_MS = 40
-
-        /** About −12 dB: still heard, out of the way of the person speaking. */
-        const val DUCKED = 0.25f
     }
 }

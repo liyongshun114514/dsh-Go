@@ -14,7 +14,6 @@ void main() {
 
   const fixtures = <String, String>{
     'dsh-context': 'schemas/dsh-context-0.78.2.json',
-    'imagegen': 'schemas/dickpy-dsh-imagegen-1.10.0.json',
     'auto-review': 'schemas/dsh-auto-review-0.15.0.json',
     'furongjun1999-dsh-memory': 'schemas/furongjun1999-dsh-memory-0.9.17.json',
     'agent-teams': 'schemas/nanmicoder-dsh-agent-teams-0.1.27.json',
@@ -25,8 +24,7 @@ void main() {
   };
 
   test('Chinese copy is reached by published bundle row IDs', () {
-    expect(pluginNamespaceCopyZh, hasLength(10));
-    expect(copyOf('imagegen', ['promptModel']).label, '对话模型');
+    expect(pluginNamespaceCopyZh, hasLength(9));
     expect(copyOf('mobile-access', ['listenPort']).label, '监听端口');
     expect(copyOf('univer', ['gatewayPort']).label, '协作网关端口');
     expect(
@@ -39,6 +37,17 @@ void main() {
     );
     expect(namespaceTitles['dsh-context'], '上下文管理');
     expect(namespaceCopy['@dickpy/dsh-imagegen'], isNull);
+  });
+
+  test('the built-in imagegen plugin has no copy or title of its own', () {
+    // The Android runtime no longer carries @dickpy/dsh-imagegen (bundle row
+    // `imagegen`): no Chinese title, no field copy, nothing that would read as
+    // a built-in image-generation entry. A host that still has it installed
+    // shows the engine's own labels.
+    expect(pluginNamespaceTitlesZh['imagegen'], isNull);
+    expect(pluginNamespaceCopyZh['imagegen'], isNull);
+    expect(namespaceTitles['imagegen'], isNull);
+    expect(namespaceCopy['imagegen'], isNull);
   });
 
   for (final entry in fixtures.entries) {
@@ -94,6 +103,7 @@ void main() {
         expect(namespaceTitles[ns], isNull, reason: ns);
       }
       expect(copyOf('imagegen', ['promptModel']).label, isNull);
+      expect(namespaceCopy['imagegen'], isNull);
       expect(namespaceCopy['ui-chat'], isNotNull);
       for (final fields in pluginNamespaceCopyZh.values) {
         for (final copy in fields.values) {

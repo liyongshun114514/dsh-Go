@@ -1,5 +1,5 @@
-// Speaking text as it comes: a whole reply for 朗读, or a reply still being
-// written during a 语音通话. Text is cut into short pieces at sentence ends;
+// Speaking text as it comes: a whole reply for 朗读. Text is cut into short
+// pieces at sentence ends;
 // each piece is asked for while the one before plays, so the first words are
 // heard after one short request.
 //
@@ -63,14 +63,8 @@ abstract class SpeechOut {
   /// Ended: done, stopped or failed.
   bool get ended;
 
-  /// What has been heard of the text so far (the person may cut in midway).
+  /// What has been heard of the text so far.
   String get heard;
-
-  /// Quieter while the person may be speaking over it ([on]), or back to full.
-  void duck(bool on);
-
-  /// [duck] turns it down (else it cannot, and stops instead).
-  bool get canDuck;
 }
 
 /// [pieces] joined as they were said: a space only between two Latin ends.
@@ -233,15 +227,12 @@ class _Piece {
 
 int _streams = 0;
 
-/// DeepSeek's voice, streamed into one native PCM stream. [call] plays it as
-/// the voice of a call; [levels] reports its loudness.
+/// DeepSeek's voice, streamed into one native PCM stream.
 class DeepSeekOut implements SpeechOut {
   DeepSeekOut(
     this._resolve,
     this._audio, {
     this.voice = 'stella',
-    this.call = false,
-    this.levels = false,
     DeepSeekSpeechFailure Function()? gap,
   }) : _gap = gap ?? _noCredential {
     _sub = _audio.events.listen(_heard);
@@ -255,8 +246,6 @@ class DeepSeekOut implements SpeechOut {
   final DeepSeekSpeechResolver _resolve;
   final SpeechAudio _audio;
   final String voice;
-  final bool call;
-  final bool levels;
 
   final id = 'ds${++_streams}';
   final _chunker = SpeechChunker();
@@ -273,9 +262,6 @@ class DeepSeekOut implements SpeechOut {
   final _spans = <_Span>[];
   int _written = 0;
   int _played = 0;
-
-  /// Each level tick is 40 ms heard (the native PcmStream posts it when that audio plays).
-  static const _tickBytes = deepSeekTtsRate * 2 * 40 ~/ 1000;
 
   @override
   Stream<SpeechOutEvent> get events => _events.stream;
@@ -375,7 +361,7 @@ class DeepSeekOut implements SpeechOut {
             if (!_opened) {
               _opened = true;
               unawaited(const DiagnosticsChannel().recordVoiceStage('playback_opening', backend: 'deepseek'));
-              if (!await _audio.open(id, call: call, levels: levels)) {
+              if (!await _audio.open(id)) {
                 _fail(const DeepSeekSpeechError(DeepSeekSpeechFailure.protocol, 'no audio output'));
                 return;
               }
@@ -446,14 +432,6 @@ class DeepSeekOut implements SpeechOut {
     return _joined(out);
   }
 
-  @override
-  void duck(bool on) {
-    if (_opened && !_stopped) unawaited(_audio.duck(id, on));
-  }
-
-  @override
-  bool get canDuck => true;
-
   void _cancelFetches() {
     for (final piece in _pieces) {
       unawaited(piece.fetch?.cancel());
@@ -478,9 +456,6 @@ class DeepSeekOut implements SpeechOut {
           case PlayPhase.error:
             _close(const SpeechOutFailed('playback'));
         }
-      case PlayLevel(id: final which, :final value) when which == id:
-        _played += _tickBytes;
-        if (!_events.isClosed) _events.add(SpeechOutLevel(value));
       default:
         break;
     }
@@ -507,15 +482,12 @@ int _lines = 0;
 /// Another voice (the phone's own, a preset service, an OpenAI-compatible or
 /// custom API) through [speaker], which the caller has set up with its settings.
 class SpeakerOut implements SpeechOut {
-  SpeakerOut(this._speaker, {this.onPlaying}) {
+  SpeakerOut(this._speaker) {
     _sub = _speaker.events.listen(_heard);
   }
 
   final CompanionSpeaker _speaker;
 
-  /// Told when a line starts and when the last one ends (a call listens
-  /// more strictly while the voice plays).
-  final void Function(bool playing)? onPlaying;
   final _chunker = SpeechChunker(first: 8, target: 60, max: 200);
   final _events = StreamController<SpeechOutEvent>.broadcast();
   late final StreamSubscription<CompanionVoiceEvent> _sub;
@@ -583,7 +555,6 @@ class SpeakerOut implements SpeechOut {
           _started = true;
           if (!_events.isClosed) _events.add(const SpeechOutStarted());
         }
-        onPlaying?.call(true);
         _animate(event.loudness);
       case CompanionVoiceEventType.done || CompanionVoiceEventType.stopped || CompanionVoiceEventType.error:
         if (event.type == CompanionVoiceEventType.error) _failed++;
@@ -592,7 +563,6 @@ class SpeakerOut implements SpeechOut {
         _release();
         if (_open.isEmpty) {
           _levels?.cancel();
-          onPlaying?.call(false);
           if (_finished) {
             _close(_failed == _said ? const SpeechOutFailed('voice') : const SpeechOutDone());
           }
@@ -622,20 +592,12 @@ class SpeakerOut implements SpeechOut {
   @override
   String get heard => _joined(_saidLines);
 
-  /// The phone's voice keeps its volume; the call's echo canceller copes.
-  @override
-  void duck(bool on) {}
-
-  @override
-  bool get canDuck => false;
-
   @override
   void stop() {
     if (_ended) return;
     if (_open.isNotEmpty) _speaker.stop();
     _open.clear();
     _held.clear();
-    onPlaying?.call(false);
     _close(const SpeechOutDone());
   }
 
@@ -658,25 +620,23 @@ SpeechOut speechOutFor(
   required DeepSeekSpeechResolver deepseek,
   required SpeechAudio audio,
   required CompanionSpeaker speaker,
-  bool call = false,
-  bool levels = false,
   DeepSeekSpeechFailure Function()? gap,
 }) {
   if (Platform.operatingSystem == 'ohos' && settings is OhosSpeechVoiceSettings) {
-    return _OhosDeepSeekOut(deepseek, audio, voice: settings.voice, call: call, levels: levels, gap: gap);
+    return _OhosDeepSeekOut(deepseek, audio, voice: settings.voice, gap: gap);
   }
   if (settings.source == CompanionVoiceSource.deepseek) {
     if (Platform.operatingSystem == 'ohos') {
-      return _OhosDeepSeekOut(deepseek, audio, voice: settings.deepseekVoice, call: call, levels: levels, gap: gap);
+      return _OhosDeepSeekOut(deepseek, audio, voice: settings.deepseekVoice, gap: gap);
     }
-    return DeepSeekOut(deepseek, audio, voice: settings.deepseekVoice, call: call, levels: levels, gap: gap);
+    return DeepSeekOut(deepseek, audio, voice: settings.deepseekVoice, gap: gap);
   }
   if (Platform.operatingSystem == 'ohos' && settings.source != CompanionVoiceSource.system) return _OhosUnavailableOut();
   speaker.settings = settings;
   if (Platform.operatingSystem == 'ohos') {
-    final out = _OhosSystemOut(speaker, onPlaying: call ? (on) => unawaited(audio.playing(on)) : null);
-    if (speaker is OhosSpeechSpeaker) speaker._attachSystemOut(out, call: call);
+    final out = _OhosSystemOut(speaker);
+    if (speaker is OhosSpeechSpeaker) speaker._attachSystemOut(out);
     return out;
   }
-  return SpeakerOut(speaker, onPlaying: call ? (on) => unawaited(audio.playing(on)) : null);
+  return SpeakerOut(speaker);
 }

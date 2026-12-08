@@ -121,14 +121,14 @@ Rect _card(WidgetTester tester, {int index = 0}) =>
 void main() {
   group('geometry', () {
     for (final width in [320.0, 390.0]) {
+      // `generate` is kept for callers' compatibility: the panel has no
+      // built-in 生成 tile, so it is always three tiles.
       for (final generate in [false, true]) {
         for (final scale in [1.0, 1.3]) {
-          testWidgets('${generate ? 4 : 3} tiles at ${width.round()} (×$scale): equal, 8 apart, 16 in; card lined up', (
-            tester,
-          ) async {
+          testWidgets('3 tiles at ${width.round()} (×$scale): equal, 8 apart, 16 in; card lined up', (tester) async {
             await _openPanel(tester, width: width, generate: generate, scale: scale);
             final tiles = _tiles(tester);
-            expect(tiles, hasLength(generate ? 4 : 3));
+            expect(tiles, hasLength(3));
             expect(tiles.first.left, moreOrLessEquals(PlusPanelMetrics.side, epsilon: 0.01));
             expect(width - tiles.last.right, moreOrLessEquals(PlusPanelMetrics.side, epsilon: 0.01));
             for (var i = 1; i < tiles.length; i++) {
@@ -136,7 +136,6 @@ void main() {
               expect(tiles[i].left - tiles[i - 1].right, moreOrLessEquals(PlusPanelMetrics.gap, epsilon: 0.01));
               expect(tiles[i].top, tiles.first.top);
             }
-            if (width == 320 && generate) expect(tiles.first.width, moreOrLessEquals(66, epsilon: 0.01));
             // The coloured squares sit centred in their tiles: mirrored.
             final squares = [
               for (final e in find.byType(PlusTile).evaluate())
@@ -161,7 +160,13 @@ void main() {
       expect(find.byType(ListPageCard), findsNothing);
     });
 
-    testWidgets('生成 closes the panel with its choice', (tester) async {
+    testWidgets('there is no built-in 生成 tile, whatever the caller passes', (tester) async {
+      await _openPanel(tester, generate: true);
+      expect(find.text('生成'), findsNothing);
+      expect(_tiles(tester), hasLength(3));
+    });
+
+    testWidgets('文件 closes the panel with its choice', (tester) async {
       PlusChoice? picked;
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(780, 1688);
@@ -171,7 +176,7 @@ void main() {
           Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () async => picked = await showPlusPanel(context, generate: true),
+                onPressed: () async => picked = await showPlusPanel(context),
                 child: const Text('打开'),
               ),
             ),
@@ -180,9 +185,9 @@ void main() {
       );
       await tester.tap(find.text('打开'));
       await pumpFrames(tester);
-      await tester.tap(find.text('生成'));
+      await tester.tap(find.text('文件'));
       await pumpFrames(tester);
-      expect(picked, isA<GenerateChoice>());
+      expect(picked, isA<AttachChoice>().having((value) => value.source, 'source', AttachSource.files));
     });
   });
 
@@ -373,7 +378,7 @@ void goldens() {
   group('goldens', () {
     for (final brightness in Brightness.values) {
       final suffix = brightness.name;
-      testWidgets('panel with 生成, 本对话 and 手机操控 ($suffix)', (tester) async {
+      testWidgets('panel with 本对话 and 手机操控 ($suffix)', (tester) async {
         FakePhoneNative(status: phoneStatus(enabled: true)).install();
         await _openPanel(tester, generate: true, brightness: brightness);
         await tester.pumpAndSettle();

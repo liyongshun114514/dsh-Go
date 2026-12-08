@@ -425,7 +425,6 @@
   "activityTipHoldSettings": "Hold Settings gear to search",
   "activityTipFork": "Hold a reply to fork or retry",
   "activityTipEditResend": "Hold your message to edit & resend",
-  "activityTipVoiceCall": "Tap + for interruptible voice call",
   "activityTipReadAloud": "Tap Read Aloud below any reply",
   "activityTipShareReplay": "Shared links can replay & continue",
   "activityTipArchiveRestore": "Find archived chats via search",

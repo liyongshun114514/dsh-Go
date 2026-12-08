@@ -1044,11 +1044,7 @@ class CompanionComposer extends StatelessWidget {
     required this.onStop,
     required this.onVoice,
     this.onUserInput,
-    this.onCall,
   });
-
-  /// 语音通话 with her; null hides the key.
-  final VoidCallback? onCall;
 
   /// The person tapped into the field or typed: not text set by the page.
   final VoidCallback? onUserInput;
@@ -1183,9 +1179,6 @@ class CompanionComposer extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            if (onCall != null && !hasText && !running) ...[
-              _ComposerKey(icon: AppIcons.call, label: l10n.speechCallTile, filled: false, onTap: onCall),
-              const SizedBox(width: 4),
             ],
             AnimatedSwitcher(
               duration: AppMotion.of(context, AppMotion.quick),

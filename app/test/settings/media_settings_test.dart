@@ -19,19 +19,15 @@ final _zh = lookupL10n(AppLocale.zhCN);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
-  test('it sits in 能力, after 联网搜索, and opens from dshgo://open/media', () {
-    final page = SettingsIndex.page(SettingsPageId.media);
-    expect(page.title(_zh), '图像与视频');
-    expect(page.group!(_zh), '能力');
-    expect(SettingsIndex.pageForLink('media')?.id, SettingsPageId.media);
-    final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_zh) == '能力').map((s) => s.id).toList();
-    expect(hub.indexOf('page:media'), hub.indexOf('page:webSearch') + 1);
+  test('the fork has no built-in media settings link or hub entry', () {
+    expect(SettingsIndex.pageForLink('media'), isNull);
+    expect(SettingsIndex.on(SettingsPageId.hub).map((s) => s.id), isNot(contains('page:media')));
   });
 
   for (final word in ['生图', '画图', '文生图', '视频生成', 'AI 绘画', 'image generation']) {
     test('search finds it by 「$word」', () {
       final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en);
-      expect(hits.first.spot?.id, 'page:media', reason: word);
+      expect(hits.map((hit) => hit.spot?.id), isNot(contains('page:media')), reason: word);
     });
   }
 
@@ -107,7 +103,9 @@ void main() {
     expect(find.text(_zh.mediaSettingsDefaultFooterLegacy), findsOneWidget);
   });
 
-  test('the plugin\'s namespace has this page, not a second generic one', () {
-    expect(curatedNamespaces, containsAll(mediaSettingsNamespaces));
+  test('manually installed media plugins use the generic schema page', () {
+    for (final ns in mediaSettingsNamespaces) {
+      expect(curatedNamespaces, isNot(contains(ns)));
+    }
   });
 }

@@ -44,7 +44,6 @@ Future<void> _pumpCards(
           backgroundColor: Colors.transparent,
           body: AppBackdrop(
             child: MediaCardActions(
-              regenerate: actions ? (_) {} : null,
               revise: actions ? (_) {} : null,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),

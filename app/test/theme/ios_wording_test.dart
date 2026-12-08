@@ -31,12 +31,13 @@ void main() {
     expect(gallerySaveErrorText('permission'), appL10n.chatImageStorageDenied);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('iOS offers reading and call settings without a local voice model', (tester) async {
+  testWidgets('iOS offers reading without a local voice model or call settings', (tester) async {
     await tester.pumpWidget(_app(const VoiceSettingsPage()));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text(appL10n.iosVoiceSystemHint), findsOneWidget);
     expect(find.byKey(const ValueKey('speech-voice')), findsOneWidget);
-    expect(find.byKey(const ValueKey('speech-call-pause')), findsOneWidget);
+    expect(find.byKey(const ValueKey('speech-call-pause')), findsNothing);
+    expect(find.byKey(const ValueKey('speech-call-barge-in')), findsNothing);
     expect(find.text(appL10n.voiceModelSection), findsNothing);
     expect(find.text(appL10n.voiceModeEngineHint), findsNothing);
     expect(find.text(appL10n.voiceModeAutoHint), findsNothing);

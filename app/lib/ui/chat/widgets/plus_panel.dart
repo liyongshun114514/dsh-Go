@@ -1,13 +1,12 @@
-// The composer's ＋ panel (docs/design/settings-ia.md §4.4, media-generation
-// §4.2): the attachment tiles (相册 · 拍照 · 文件, and 生成 where the host can
-// generate), then what applies to this conversation (本对话: permissions and
-// plan mode) and, while phone control is on, how it confirms.
+// The composer's ＋ panel (docs/design/settings-ia.md §4.4): the attachment
+// tiles (相册 · 拍照 · 文件), then what applies to this conversation (本对话:
+// permissions and plan mode) and, while phone control is on, how it confirms.
 //
 // ```
 //                  ───
-//  ╭──────╮  ╭──────╮  ╭──────╮  ╭──────╮
-//  │ 相册 │  │ 拍照 │  │ 文件 │  │ 生成 │     equal, 8 apart, 16 from the sides
-//  ╰──────╯  ╰──────╯  ╰──────╯  ╰──────╯
+//  ╭──────╮  ╭──────╮  ╭──────╮
+//  │ 相册 │  │ 拍照 │  │ 文件 │            equal, 8 apart, 16 from the sides
+//  ╰──────╯  ╰──────╯  ╰──────╯
 //   本对话
 //  ╭────────────────────────────────────╮   card edges = the tiles' edges
 //  │ 权限               工作区内修改  › │
@@ -61,16 +60,6 @@ final class AttachChoice extends PlusChoice {
   final AttachSource source;
 }
 
-/// 「生成」: into generation mode.
-final class GenerateChoice extends PlusChoice {
-  const GenerateChoice();
-}
-
-/// 「语音通话」: a call with this conversation (speech/call/).
-final class CallChoice extends PlusChoice {
-  const CallChoice();
-}
-
 /// A plugin's tool: the caller runs it, in front of the composer.
 final class NativeToolChoice extends PlusChoice {
   const NativeToolChoice(this.action);
@@ -90,13 +79,13 @@ abstract final class PlusPanelMetrics {
 }
 
 /// The ＋ panel. [files] false (DSH Remote stages no files) leaves 文件 out;
-/// [generate] adds 生成; [call] adds 语音通话; [sessionId] adds 本对话 (a new
-/// chat has no conversation to set yet).
+/// [generate] is kept for callers' compatibility and adds nothing: the built-in
+/// 「生成」 entry is gone; [sessionId] adds 本对话 (a new chat has no
+/// conversation to set yet).
 Future<PlusChoice?> showPlusPanel(
   BuildContext context, {
   bool files = true,
   bool generate = false,
-  bool call = false,
   String? sessionId,
 }) {
   return showAppSheet<PlusChoice>(
@@ -106,7 +95,7 @@ Future<PlusChoice?> showPlusPanel(
       top: false,
       child: SingleChildScrollView(
         child: SheetNavigator(
-          root: (_) => _PlusRoot(files: files, generate: generate, call: call, sessionId: sessionId),
+          root: (_) => _PlusRoot(files: files, sessionId: sessionId),
         ),
       ),
     ),
@@ -128,11 +117,9 @@ Future<void> showPermissionSheet(BuildContext context, String sessionId) {
 }
 
 class _PlusRoot extends ConsumerWidget {
-  const _PlusRoot({required this.files, required this.generate, required this.call, required this.sessionId});
+  const _PlusRoot({required this.files, required this.sessionId});
 
   final bool files;
-  final bool generate;
-  final bool call;
   final String? sessionId;
 
   @override
@@ -144,8 +131,6 @@ class _PlusRoot extends ConsumerWidget {
       (AttachChoice(AttachSource.gallery), AppIcons.gallery, l10n.chatGallery, 0),
       (AttachChoice(AttachSource.camera), AppIcons.camera, l10n.chatTakePhoto, 2),
       if (files) (AttachChoice(AttachSource.files), AppIcons.files, l10n.chatFile, 4),
-      if (generate) (const GenerateChoice(), AppIcons.generateMedia, l10n.mediaGenerateTile, 6),
-      if (call) (const CallChoice(), AppIcons.call, l10n.speechCallTile, 1),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,

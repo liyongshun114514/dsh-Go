@@ -841,7 +841,6 @@
   "activityTipHoldSettings": "长按设置齿轮，直接搜设置项",
   "activityTipFork": "长按回复，可分叉或重新回答",
   "activityTipEditResend": "长按已发消息，可编辑后重发",
-  "activityTipVoiceCall": "点「+」开语音通话，随时插话",
   "activityTipReadAloud": "回复下方点朗读，边听边忙活",
   "activityTipShareReplay": "分享的对话链接可回放并续聊",
   "activityTipArchiveRestore": "已归档对话能在搜索里找回",

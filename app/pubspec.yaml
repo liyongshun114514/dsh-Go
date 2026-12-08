@@ -126,8 +126,6 @@ flutter:
   uses-material-design: true
 
   shaders:
-    # The voice ring's edge lens (lib/ui/fx/voice_ring/refract.dart).
-    - shaders/fx/voice_ring_refract.frag
     # Libraries.dev Metal's liquid-metal material (lib/ui/fx/metal/).
     - shaders/fx/metal_liquid.frag
     # Distortion waves (lib/ui/fx/waves); both include distortion_wave_field.glsl.

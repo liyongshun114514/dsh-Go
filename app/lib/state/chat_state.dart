@@ -13,7 +13,7 @@ import 'chat_error_text.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 import 'models_state.dart';
-import 'notify_state.dart' show appForegroundProvider, callChatProvider;
+import 'notify_state.dart' show appForegroundProvider;
 import 'run_pulse.dart';
 import 'sessions_state.dart';
 
@@ -649,15 +649,10 @@ class ChatController extends Notifier<ChatState> {
       _quiet = false;
     } else {
       final host = ref.read(activeHostProvider);
-      bool liveNeeded() {
-        if (ref.read(appForegroundProvider)) return true;
-        final call = ref.read(callChatProvider);
-        return call != null && call.host == host && call.sessionId == sessionId;
-      }
+      bool liveNeeded() => ref.read(appForegroundProvider);
 
       _onScreen(liveNeeded(), building: true);
       ref.listen(appForegroundProvider, (_, _) => _onScreen(liveNeeded()));
-      ref.listen(callChatProvider, (_, _) => _onScreen(liveNeeded()));
     }
     // Token speed and compaction for the activity pill (see run_pulse.dart).
     final pulse = ref.watch(runPulseProvider(sessionId));

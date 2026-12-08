@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../common/pressable.dart';
 import '../common/ui_trace.dart';
 
-import 'motion.dart';
 import 'shapes.dart';
 import 'surfaces.dart';
 import 'theme_style.dart';
@@ -76,10 +75,9 @@ class GlassSurface extends StatelessWidget {
   /// 与同一 `BackdropGroup` 下的其他玻璃共享一次背景采样。
   final bool grouped;
 
-  /// 会动的玻璃(升起、被拖动的弹层)。0 = 在动:不采样背景,用不透明填充。
-  /// 停稳后走向 1:模糊立刻开,藏在近乎不透明的填充后面,填充渐变回玻璃,所以
-  /// 模糊出现时不跳。和 `blur: false` 不同,切换时模糊层留在树里,子树不重建。
-  /// null = 一直是玻璃。
+  /// 0 = 不采样背景、改用近乎不透明的 `fallbackFill`:给**背后是原生视图**(WebView)
+  /// 这类模糊采不到东西的玻璃用,不是给"在动的玻璃"用 —— 弹层 / 抽屉的进出与拖动
+  /// 一律保持模糊和玻璃填充(见 [SlidingGlass])。null / 1 = 一直是玻璃。
   final double? settled;
 
   /// 覆盖主题给的材质(极少用;例如审批卡要换警示色描边)。
@@ -337,12 +335,16 @@ class _GlassShadowPainter extends CustomPainter {
   }
 }
 
-/// The glass of a panel that slides in and out on [motion] (0..1): an opaque fill while it
-/// moves, since a moving blur re-samples what is behind it every frame, and glass at rest.
-/// Once it stops, the opaque fill clears into glass over [AppMotion.glassIn]. Moving uses
-/// the opaque fill immediately so disabling the blur cannot expose sharp background text.
-/// The blur stays in the tree throughout, so the panel's content is not rebuilt either.
-class SlidingGlass extends StatefulWidget {
+/// The glass of a panel that slides in and out on [motion] (0..1): **glass all the way**, from
+/// the first frame of the rise through the fall and any drag, with no opaque phase and no
+/// delayed clear-in. A panel that pops up as a flat colour and only later turns to glass reads
+/// as a second, slower transition; users see the blurred backdrop the whole time instead.
+///
+/// [motion] and [held] are kept so existing call sites compile unchanged, but they no longer
+/// change the material: there is nothing left to wait for. Blur is still skipped when the
+/// theme turns it off (`DshSurfaces.blurEnabled == false`, system high contrast,
+/// `uiTraceNoBlur`), which [GlassSurface] handles on its own.
+class SlidingGlass extends StatelessWidget {
   const SlidingGlass({
     super.key,
     required this.motion,
@@ -352,103 +354,18 @@ class SlidingGlass extends StatefulWidget {
     this.child,
   });
 
+  /// The panel's 0 → 1 animation. Unused: the glass never changes with it.
   final Animation<double> motion;
 
-  /// Optional drag offset off rest (e.g. a sheet held under a finger): non-zero
-  /// keeps the surface unsampled behind its opaque fill.
+  /// A drag offset off rest (e.g. a sheet held under a finger). Unused, as [motion].
   final Animation<double>? held;
   final GlassTier tier;
   final BorderRadiusGeometry borderRadius;
   final Widget? child;
 
   @override
-  State<SlidingGlass> createState() => _SlidingGlassState();
-}
-
-class _SlidingGlassState extends State<SlidingGlass> with SingleTickerProviderStateMixin {
-  late final AnimationController _settled = AnimationController(
-    vsync: this,
-    duration: AppMotion.glassIn,
-    value: _atRest ? 1 : 0,
-  );
-
-  bool get _atRest =>
-      widget.motion.value == 1 &&
-      widget.motion.status != AnimationStatus.reverse &&
-      (widget.held?.value ?? 0) == 0;
-
-  bool _instant(BuildContext context) =>
-      AppMotion.reduced(context) ||
-      !DshSurfaces.of(context).blurEnabled ||
-      (MediaQuery.maybeHighContrastOf(context) ?? false) ||
-      uiTraceNoBlur;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.motion.addListener(_sync);
-    widget.motion.addStatusListener(_onStatus);
-    widget.held?.addListener(_sync);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(SlidingGlass old) {
-    super.didUpdateWidget(old);
-    final motionChanged = !identical(old.motion, widget.motion);
-    final heldChanged = !identical(old.held, widget.held);
-    if (motionChanged) {
-      old.motion.removeListener(_sync);
-      old.motion.removeStatusListener(_onStatus);
-      widget.motion.addListener(_sync);
-      widget.motion.addStatusListener(_onStatus);
-    }
-    if (heldChanged) {
-      old.held?.removeListener(_sync);
-      widget.held?.addListener(_sync);
-    }
-    if (motionChanged || heldChanged) _sync();
-  }
-
-  @override
-  void dispose() {
-    widget.motion.removeListener(_sync);
-    widget.motion.removeStatusListener(_onStatus);
-    widget.held?.removeListener(_sync);
-    _settled.dispose();
-    super.dispose();
-  }
-
-  void _onStatus(AnimationStatus _) => _sync();
-
-  void _sync() {
-    final value = widget.motion.value;
-    final atRest = _atRest;
-    if (value == 0) {
-      // Out of sight: nothing to fade, and no reason to keep sampling.
-      if (_settled.value != 0) _settled.value = 0;
-    } else if (_instant(context)) {
-      final target = atRest ? 1.0 : 0.0;
-      if (_settled.value != target || _settled.isAnimating) _settled.value = target;
-    } else if (atRest) {
-      if (!_settled.isForwardOrCompleted) _settled.forward();
-    } else if (_settled.isForwardOrCompleted || _settled.value != 0) {
-      _settled.value = 0;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _settled,
-    builder: (context, child) =>
-        GlassSurface(tier: widget.tier, borderRadius: widget.borderRadius, settled: _settled.value, child: child),
-    child: widget.child,
-  );
+  Widget build(BuildContext context) =>
+      GlassSurface(tier: tier, borderRadius: borderRadius, child: child);
 }
 
 /// [child]'s glass without its blur, for chrome floating over a web page: the page is a

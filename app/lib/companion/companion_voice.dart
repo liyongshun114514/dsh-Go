@@ -88,7 +88,7 @@ class CompanionVoice {
   }
 
   /// Queues [text] under [id] in the phone's voice, or replaces what it is saying with [flush].
-  Future<bool> speak(String id, String text, {bool flush = false, bool ohosCall = false}) async {
+  Future<bool> speak(String id, String text, {bool flush = false}) async {
     try {
       return await _channel.invokeMethod<bool>('speak', {
             'id': id,
@@ -96,7 +96,6 @@ class CompanionVoice {
             'flush': flush,
             'pitch': pitch,
             'rate': rate,
-            if (Platform.operatingSystem == 'ohos' && ohosCall) 'call': true,
           }) ??
           false;
     } on Object {
@@ -196,7 +195,6 @@ class CompanionSpeaker {
     this._client,
     this._folder, [
     this._deepseek,
-    this._ohosCall,
     this._ohosOutput,
     this._ohos = false,
   ]) {
@@ -209,9 +207,6 @@ class CompanionSpeaker {
 
   /// Who pays for DeepSeek's voice, asked per sentence (an account may sign in or out).
   final DeepSeekSpeechResolver? _deepseek;
-  // OH's system TTS needs communication usage for call audio. Android's
-  // native payload remains unchanged; this optional route is only wired on OH.
-  final bool Function()? _ohosCall;
   final Object? Function()? _ohosOutput;
   // OH's ordinary companion uses system TTS; fetched files have no player.
   final bool _ohos;
@@ -275,13 +270,12 @@ class CompanionSpeaker {
       // In order, each after the engine is up; a line it won't take ends as
       // an error, or whoever waits for its end would wait for good.
       final generation = _generation;
-      final ohosCall = _ohosCall?.call() ?? false;
       final ohosOutput = _ohosOutput?.call();
       _phoneLines = _phoneLines.then((_) async {
         if (generation != _generation) return;
         if (!_phoneReady) await warmPhone();
         if (generation != _generation || (_ohosOutput != null && !identical(ohosOutput, _ohosOutput()))) return;
-        final accepted = await _voice.speak(id, text, flush: flush, ohosCall: ohosCall);
+        final accepted = await _voice.speak(id, text, flush: flush);
         if (!accepted && generation == _generation && !_events.isClosed) {
           _events.add(CompanionVoiceEvent(CompanionVoiceEventType.error, id));
         }
@@ -568,16 +562,15 @@ final companionSpeakerProvider = Provider<CompanionSpeaker>((ref) {
     ref.watch(companionVoiceFolderProvider),
     ref.watch(deepSeekSpeechProvider),
     null,
-    null,
     ref.watch(operatingSystemProvider) == 'ohos',
   );
   ref.onDispose(speaker.dispose);
   return speaker;
 });
 
-/// The same kind of speaker for 朗读 and 语音通话 when their voice isn't
-/// DeepSeek's (that one streams: speech_out.dart). Its own queue: reading a
-/// reply aloud never cuts into her lines' bookkeeping.
+/// The same kind of speaker for 朗读 when its voice isn't DeepSeek's (that one
+/// streams: speech_out.dart). Its own queue: reading a reply aloud never cuts
+/// into her lines' bookkeeping.
 final speechSpeakerProvider = Provider<CompanionSpeaker>((ref) {
   if (Platform.operatingSystem == 'ohos') {
     late final OhosSpeechSpeaker speaker;
@@ -589,7 +582,6 @@ final speechSpeakerProvider = Provider<CompanionSpeaker>((ref) {
         ref.watch(companionVoiceClientProvider),
         ref.watch(companionVoiceFolderProvider),
         null,
-        () => speaker.systemCall,
         () => speaker.systemOutput,
       ),
     );

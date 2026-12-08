@@ -14,8 +14,6 @@ class OhosSpeechSpeaker implements CompanionSpeaker {
   final CompanionSpeaker _phone;
   late final StreamSubscription<CompanionVoiceEvent> _phoneEvents;
   _OhosSystemOut? _systemOut;
-  bool _systemCall = false;
-  bool get systemCall => _systemCall;
   Object? get systemOutput => _systemOut ?? _result;
   String? _systemPreviewId;
   final _events = StreamController<CompanionVoiceEvent>.broadcast();
@@ -129,10 +127,9 @@ class OhosSpeechSpeaker implements CompanionSpeaker {
     return result.future;
   }
 
-  void _attachSystemOut(_OhosSystemOut out, {required bool call}) {
+  void _attachSystemOut(_OhosSystemOut out) {
     if (_systemOut != null || _systemPreviewId != null || _preview != null || _result != null) stop();
     _systemOut = out;
-    _systemCall = call;
   }
 
   void _complete(_OhosDeepSeekOut out, String? reason, CompanionVoiceEvent event) {
@@ -150,7 +147,6 @@ class OhosSpeechSpeaker implements CompanionSpeaker {
   void stop() {
     final systemOut = _systemOut;
     _systemOut = null;
-    _systemCall = false;
     systemOut?._retire();
     _systemPreviewId = null;
     _phone.stop();
@@ -179,13 +175,12 @@ class OhosSpeechSpeaker implements CompanionSpeaker {
 // SpeakerOut advances on each stopped line, which would otherwise resubmit
 // its held sentences after PCM or a new preview has taken playback.
 class _OhosSystemOut extends SpeakerOut {
-  _OhosSystemOut(super.speaker, {super.onPlaying});
+  _OhosSystemOut(super.speaker);
 
   void _retire() {
     if (_ended) return;
     _open.clear();
     _held.clear();
-    onPlaying?.call(false);
     _close(const SpeechOutDone());
   }
 
@@ -203,7 +198,6 @@ class _OhosSystemOut extends SpeakerOut {
     final speaker = _speaker;
     if (speaker is OhosSpeechSpeaker && identical(speaker._systemOut, this)) {
       speaker._systemOut = null;
-      speaker._systemCall = false;
     }
     super._close(last);
   }
@@ -215,8 +209,6 @@ class _OhosUnavailableOut implements SpeechOut {
   @override
   bool get ended => _ended;
   @override
-  bool get canDuck => false;
-  @override
   String get heard => '';
   @override
   Stream<SpeechOutEvent> get events => _events.stream;
@@ -226,8 +218,6 @@ class _OhosUnavailableOut implements SpeechOut {
   void finish() => _close(const SpeechOutFailed(DeepSeekSpeechError(DeepSeekSpeechFailure.protocol, 'unsupported voice format')));
   @override
   void stop() => _close(const SpeechOutDone());
-  @override
-  void duck(bool on) {}
   void _close(SpeechOutEvent event) {
     if (_ended) return;
     _ended = true;

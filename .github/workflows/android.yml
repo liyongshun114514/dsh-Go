@@ -77,6 +77,42 @@ jobs:
           flutter pub get --enforce-lockfile
           printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
 
+      - name: Generate and validate localizations
+        run: |
+          python3 app/tool/l10n_merge.py
+          python3 app/tool/l10n_merge.py --check
+
+      - name: Analyze Flutter sources
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run Android customization regressions
+        working-directory: app
+        run: |
+          flutter test \
+            test/theme/sliding_glass_test.dart \
+            test/common/sheet_glass_test.dart \
+            test/session/conversation_panel_test.dart \
+            test/speech/speech_out_test.dart \
+            test/settings/voice_settings_test.dart \
+            test/chat/plus_panel_semantics_action_test.dart \
+            test/chat/composer_voice_test.dart \
+            test/speech/voice_input_cloud_test.dart \
+            test/plugin_config/plugin_namespace_copy_test.dart \
+            test/chat/chat_header_geometry_test.dart \
+            test/notify/notify_state_test.dart \
+            test/remote/traffic/remote_traffic_test.dart
+          flutter test test/chat/plus_panel_test.dart --plain-name 'geometry'
+
+      - name: Upload generated localizations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-localizations
+          path: app/lib/l10n/gen/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Restore runtime download cache
         uses: actions/cache@v4
         with:

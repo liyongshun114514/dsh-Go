@@ -31,7 +31,6 @@ void main() {
     ('相册', AttachSource.gallery),
     ('拍照', AttachSource.camera),
     ('文件', AttachSource.files),
-    ('生成', null),
   ]) {
     testWidgets('$label semantic tap returns its choice and closes the panel', (tester) async {
       final handle = tester.ensureSemantics();
@@ -47,26 +46,33 @@ void main() {
         node.owner!.performAction(node.id, ui.SemanticsAction.tap);
         await pumpFrames(tester);
         expect(find.byType(PlusTile), findsNothing);
-        if (source == null) {
-          expect(choice, isA<GenerateChoice>());
-        } else {
-          expect(choice, isA<AttachChoice>().having((value) => value.source, 'source', source));
-        }
+        expect(choice, isA<AttachChoice>().having((value) => value.source, 'source', source));
       } finally {
         handle.dispose();
       }
     });
   }
 
-  testWidgets('a physical tap still returns generation and closes the panel', (tester) async {
+  testWidgets('a physical tap still returns the choice and closes the panel', (tester) async {
     final handle = tester.ensureSemantics();
     try {
       PlusChoice? choice;
       await _open(tester, (value) => choice = value);
-      await tester.tap(find.widgetWithText(PlusTile, '生成'));
+      await tester.tap(find.widgetWithText(PlusTile, '相册'));
       await pumpFrames(tester);
       expect(find.byType(PlusTile), findsNothing);
-      expect(choice, isA<GenerateChoice>());
+      expect(choice, isA<AttachChoice>().having((value) => value.source, 'source', AttachSource.gallery));
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('no built-in 生成 tile, whatever the caller passes', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      await _open(tester, (_) {});
+      expect(find.widgetWithText(PlusTile, '生成'), findsNothing);
+      expect(find.byType(PlusTile), findsNWidgets(3));
     } finally {
       handle.dispose();
     }

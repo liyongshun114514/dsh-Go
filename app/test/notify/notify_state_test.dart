@@ -508,20 +508,5 @@ void main() {
       c.read(chatOnScreenProvider.notifier).set(false);
       expect(c.read(viewedChatProvider), isNull);
     });
-
-    test('on a call, the call\'s conversation, though the chat is under the call page', () async {
-      SharedPreferences.setMockInitialValues({});
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
-      c.read(currentSessionProvider.notifier).select('s1');
-      c.read(chatOnScreenProvider.notifier).set(false);
-      c.read(callChatProvider.notifier).set((host: HostRef.local, sessionId: 's2'));
-      expect(c.read(viewedChatProvider), (host: HostRef.local, sessionId: 's2'));
-      c.read(appForegroundProvider.notifier).set(false);
-      expect(c.read(viewedChatProvider), isNull);
-      c.read(appForegroundProvider.notifier).set(true);
-      c.read(callChatProvider.notifier).set(null);
-      expect(c.read(viewedChatProvider), isNull);
-    });
   });
 }

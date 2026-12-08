@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import io.github.ccch1mneyyy.dsh_app.speech.CallCapture
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -154,7 +153,7 @@ class WavRecorder(
         synchronized(captureState) { captureError }?.let { throw it }
         val raw = synchronized(pcm) { pcm.toByteArray() }
         if (raw.size < 2) return null
-        if (rate == TARGET_RATE) return CallCapture.wav(raw)
+        if (rate == TARGET_RATE) return wav(raw)
         val samples = ShortArray(raw.size / 2)
         ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples)
         return wav(resample(samples, rate, TARGET_RATE))
@@ -191,6 +190,15 @@ class WavRecorder(
             out[i] = (sum / (end - start)).toInt().toShort()
         }
         return out
+    }
+
+    private fun wav(pcm: ByteArray): ByteArray {
+        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+        header.put("RIFF".toByteArray(Charsets.US_ASCII)).putInt(36 + pcm.size).put("WAVE".toByteArray(Charsets.US_ASCII))
+        header.put("fmt ".toByteArray(Charsets.US_ASCII)).putInt(16).putShort(1).putShort(1).putInt(TARGET_RATE)
+            .putInt(TARGET_RATE * 2).putShort(2).putShort(16)
+        header.put("data".toByteArray(Charsets.US_ASCII)).putInt(pcm.size)
+        return header.array() + pcm
     }
 
     private fun wav(samples: ShortArray): ByteArray {

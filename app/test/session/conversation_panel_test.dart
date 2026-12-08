@@ -89,9 +89,8 @@ void main() {
       await screen(tester, const Size(390, 844));
       expect(find.byType(ModelChip), findsNothing);
       expect(find.descendant(of: find.byType(ChatHeader), matching: find.textContaining('V4 Pro')), findsNothing);
-      final title = tester.getRect(find.byKey(const ValueKey('chat-title-pill')));
-      final call = tester.getRect(find.byKey(const ValueKey('chat-call')));
-      expect(call.left - title.right, lessThan(12), reason: 'a long title reaches the keys');
+      expect(find.byKey(const ValueKey('chat-title-pill')), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-call')), findsNothing, reason: 'voice calls are removed');
       expect(tester.takeException(), isNull);
     });
 
@@ -641,7 +640,7 @@ void main() {
   });
 
   group('sliding glass', () {
-    testWidgets('fades to glass when it lands and stops sampling when it moves', (tester) async {
+    testWidgets('keeps sampling from its first frame through entry and exit', (tester) async {
       final motion = AnimationController(vsync: const TestVSync());
       addTearDown(motion.dispose);
       await tester.pumpWidget(
@@ -654,26 +653,21 @@ void main() {
           ),
         ),
       );
-      double settled() => tester.widget<GlassSurface>(find.byType(GlassSurface)).settled!;
+      void expectGlass() {
+        expect(tester.widget<BackdropFilter>(find.byType(BackdropFilter)).enabled, isTrue);
+        expect(tester.widget<GlassSurface>(find.byType(GlassSurface)).settled, isNull);
+      }
       final inside = tester.element(find.byKey(const Key('inside')));
-      expect(settled(), 0);
-      motion.value = 0.5;
-      await tester.pump();
-      expect(settled(), 0, reason: 'moving: no sampling');
-      motion.value = 1;
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(settled(), inExclusiveRange(0, 1), reason: 'landing fades, it does not cut');
+      expectGlass();
+      for (final position in [0.5, 1.0, 0.9, 0.2, 0.0]) {
+        motion.value = position;
+        await tester.pump();
+        expectGlass();
+        await tester.pump(const Duration(milliseconds: 40));
+        expectGlass();
+      }
       await tester.pumpAndSettle();
-      expect(settled(), 1);
-      motion.value = 0.9;
-      await tester.pump();
-      expect(settled(), 0, reason: 'moving: no sampling from the first frame');
-      expect(tester.widget<BackdropFilter>(find.byType(BackdropFilter)).enabled, isFalse);
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(settled(), 0, reason: 'the moving panel stays opaque');
-      await tester.pumpAndSettle();
-      expect(settled(), 0);
+      expectGlass();
       expect(tester.element(find.byKey(const Key('inside'))), same(inside), reason: 'content is not rebuilt');
     });
   });

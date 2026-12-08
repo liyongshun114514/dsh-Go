@@ -4,7 +4,7 @@
 // they are edited; 试听 says a line with what is filled in now.
 //
 // With [CompanionVoicePage.shared] it is 设置 › 语音 › 朗读的声音 instead: the
-// voice replies are read aloud in and 语音通话 speaks with — no switch, no
+// voice replies are read aloud in — no switch, no
 // following, no cloned voice.
 
 import 'dart:async';

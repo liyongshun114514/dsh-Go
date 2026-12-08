@@ -37,8 +37,6 @@ class _OhosDeepSeekOut implements SpeechOut {
     this._resolve,
     this._audio, {
     this.voice = 'stella',
-    this.call = false,
-    this.levels = false,
     DeepSeekSpeechFailure Function()? gap,
   }) : _gap = gap ?? DeepSeekOut._noCredential {
     _sub = _audio.events.listen(_heard, onDone: () {
@@ -49,7 +47,6 @@ class _OhosDeepSeekOut implements SpeechOut {
   final DeepSeekSpeechResolver _resolve;
   final SpeechAudio _audio;
   final String voice;
-  final bool call, levels;
   final DeepSeekSpeechFailure Function() _gap;
   final String id = 'ds${++_streams}';
   final _chunker = SpeechChunker();
@@ -74,8 +71,6 @@ class _OhosDeepSeekOut implements SpeechOut {
   bool get ended => _ended;
   @override
   Stream<SpeechOutEvent> get events => _events.stream;
-  @override
-  bool get canDuck => true;
 
   @override
   void add(String text) {
@@ -111,7 +106,7 @@ class _OhosDeepSeekOut implements SpeechOut {
     unawaited(const DiagnosticsChannel().recordVoiceStage('playback_opening', backend: 'deepseek'));
     bool available;
     try {
-      available = await _audio.open(id, call: call, levels: levels);
+      available = await _audio.open(id);
     } finally {
       if (!_physicalOpenDone.isCompleted) _physicalOpenDone.complete();
     }
@@ -255,10 +250,6 @@ class _OhosDeepSeekOut implements SpeechOut {
     }
   }
 
-  @override
-  void duck(bool on) {
-    if (_opened && _current) unawaited(_audio.duck(id, on));
-  }
 
   @override
   String get heard {

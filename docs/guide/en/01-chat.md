@@ -28,24 +28,17 @@ Tap an image to view it full screen. Pinch to zoom in or out, up to 8x; double-t
 
 When the composer is empty and speech recognition is available, the send button becomes a microphone. Tap it and speak; your words fill the composer so you can check them before sending. When you're signed in to DeepSeek or have an API key, DeepSeek's recognizer is used by default (the recording is sent to DeepSeek; you're told the first time); otherwise the voice model or the phone's service. When the recognition service isn't available, **Change** on the notice opens the voice settings.
 
-## Read aloud and voice calls
+## Read aloud
 
 Under each reply there is a **Read aloud** key: tap it to hear the reply, tap again to stop. It's also in the reply's long-press menu, and in the tavern when you long-press a character's message. Code blocks, tables and link addresses are left out. DeepSeek's voice is used by default, paid by your signed-in DeepSeek account, or the API key in Settings when signed out. To use the phone's own voice or another service:
 
 <!-- nav: commonSettings,voiceSettingsTitle,speechVoiceTitle -->
 `Settings › Voice › Reading voice`
 
-**Voice call** in the plus panel opens a call: just speak, pause, and it is sent; the answer is read while it is written. Start talking while the AI speaks and it stops to listen (turn off **Interrupt by speaking** in Settings); tap the light in the middle to skip an answer. At the bottom are **Mute**, **Hang up** and **Speaker** / **Earpiece**. Approvals and questions appear on the call page. The key at the top right changes the **Call background**: **Deep sea**, **My picture**, or your **Companion** from the companion room, who speaks along with the voice. **Keep call in background** is on by default so you can keep talking when switching apps or locking the screen (Android shows an ongoing call notification with mute and hang-up controls); turn it off in Settings or Call settings to end calls in the background.
 
-## Create images and video
+## Images and video
 
-When the current host has the image and video plugin, the plus panel has a **Create** tile. Tap it to enter create mode: a capsule above the composer shows the settings, such as "Image · 3:4 · 2 images". Tap the capsule to change the type, model, aspect, number and quality, and for video the length and sound; then describe what you want and send; the settings show under your message. The × on the capsule leaves create mode and keeps what you typed. You can also just ask the AI, "draw a cat napping on the windowsill".
-
-Add reference images from the plus panel as usual. For video, the first image is the **First** frame and the second the **Last** frame.
-
-Created images appear in the chat with a line that says **AI-generated**, the model and the aspect, plus an estimated cost when the price is reliable. Tap an image to view it full screen and swipe through the batch. Under the images you can save to Photos, share or **Regenerate**; More has **Edit**, **Copy prompt** and **Details**. When a description doesn't pass content review, tap **Revise** on the card to get it back in the composer. If an image fails to load, **Reload image** reads the file again without generating again or incurring generation charges. Tap a video for in-App playback, pause and seeking; opening in another app remains available if playback fails. Images and videos can both be saved to the gallery. Local videos without a poster get a first-frame preview; remote videos download only when you open them, never just for scrolling previews.
-
-If the host doesn't have the plugin yet, **Create** offers **Install on this host**. Services and API keys are set under Capabilities in [Settings](10-settings.md).
+This Android fork has no built-in generation entry. Existing images and videos can still be viewed, played, saved and shared. Third-party plugins remain managed by each host.
 
 ## Commands
 

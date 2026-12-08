@@ -165,9 +165,6 @@ const curatedNamespaces = {
   'ui-chat',
   'ui-conversation',
   'session-log-deepseek',
-  // 设置 › 图像与视频.
-  'dsh-media',
-  'media',
 };
 
 /// The engine's own plumbing and the web client's private state: native
