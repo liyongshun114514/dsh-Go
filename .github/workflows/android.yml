@@ -34,9 +34,6 @@ jobs:
           - flavor: arm64
             runtime_abi: arm64-v8a
             target_platform: android-arm64
-          - flavor: x64
-            runtime_abi: x86_64
-            target_platform: android-x64
     steps:
       - name: Check out this fork
         uses: actions/checkout@v4
@@ -66,6 +63,8 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;${ANDROID_NDK_VERSION}" \
             "cmake;3.22.1"
+          test -f "$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}/source.properties"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
