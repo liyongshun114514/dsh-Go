@@ -1,0 +1,114 @@
+# This fork builds and publishes Android artifacts only.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  GRADLE_VERSION: 9.3.1
+  ANDROID_NDK_VERSION: 28.2.13676358
+  TZ: Asia/Shanghai
+  DSH_MAVEN_MIRRORS: 0
+
+jobs:
+  android:
+    name: Android APK (${{ matrix.flavor }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: arm64
+            runtime_abi: arm64-v8a
+            target_platform: android-arm64
+          - flavor: x64
+            runtime_abi: x86_64
+            target_platform: android-x64
+    steps:
+      - name: Check out this fork
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build dependencies
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;${ANDROID_NDK_VERSION}" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Resolve Flutter dependencies
+        working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
+
+      - name: Restore runtime download cache
+        uses: actions/cache@v4
+        with:
+          path: runtime/.cache
+          key: android-runtime-${{ matrix.runtime_abi }}-${{ hashFiles('runtime/build-runtime.sh', 'runtime/locks/**', 'runtime/patches/**') }}
+          restore-keys: |
+            android-runtime-${{ matrix.runtime_abi }}-
+
+      - name: Build the Android runtime
+        run: bash runtime/build-runtime.sh "${{ matrix.runtime_abi }}"
+
+      - name: Verify the Android runtime bundle
+        run: python3 -I tooling/check_runtime_bundle.py "${{ matrix.flavor }}"
+
+      - name: Build the Android APK
+        env:
+          DSH_BETA_TOKEN_FILE: ''
+        run: |
+          bash tooling/build-apk.sh \
+            --flavor "${{ matrix.flavor }}" \
+            --no-companion \
+            --no-star \
+            -- \
+            --dart-define=DSH_UPDATE_REPO=liyongshun114514/dsh-Go
+
+      - name: Upload the Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-android-${{ matrix.flavor }}
+          path: app/build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-release.apk
+          if-no-files-found: error
+          retention-days: 14

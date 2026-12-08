@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.web
+package io.github.liyongshun114514.dsh_app.web
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +20,7 @@ class WebFilePolicyTest {
     }
 
     @Test fun rejectsPrivateFilePathsOwnProvidersAndMalformedContentUris() {
-        val app = "io.github.ccch1mneyyy.dsh_app"
+        val app = "io.github.liyongshun114514.dsh_app"
         assertTrue(WebFilePolicy.isExternalContent("content://com.android.providers.downloads.documents/document/12", app))
         assertFalse(WebFilePolicy.isExternalContent("file:///data/user/0/" + app + "/private", app))
         assertFalse(WebFilePolicy.isExternalContent("content://" + app + ".files/private", app))

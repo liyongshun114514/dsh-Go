@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
+package io.github.liyongshun114514.dsh_app.runtime
 
 import java.io.File
 import java.nio.file.Files
@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TawcrootLaunchTest {
-    private val runtime = "/data/user/0/io.github.ccch1mneyyy.dsh_app/files/runtime"
+    private val runtime = "/data/user/0/io.github.liyongshun114514.dsh_app/files/runtime"
     private val root = "$runtime/rootfs"
     private val native = "/data/app/x/lib/arm64"
     private val command = "echo \$\$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --host 127.0.0.1 --port 3080 --no-open"

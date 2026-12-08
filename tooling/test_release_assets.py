@@ -42,7 +42,7 @@ FAKE_GH = """#!{python}
 import json, os, shutil, sys
 args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
-assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "ccch1mneyyy/dsh-go", args
+assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "liyongshun114514/dsh-Go", args
 if args[1] == "list":
     print(os.environ["FAKE_RELEASES"])
 elif args[1] == "download":
@@ -178,19 +178,19 @@ class ReleaseBuildTest(unittest.TestCase):
             check_abis("arm64", ["lib/arm64-v8a/"])
 
     def test_badging_line(self):
-        line = ("package: name='io.github.ccch1mneyyy.dsh_app' versionCode='10251234' versionName='1.2.0-beta.1' "
+        line = ("package: name='io.github.liyongshun114514.dsh_app' versionCode='10251234' versionName='1.2.0-beta.1' "
                 "platformBuildVersionName='16'\nminSdkVersion:'26'\n")
         m = BADGING_RE.search(line)
         self.assertEqual((m.group(1), m.group(2)), ("10251234", "1.2.0-beta.1"))
-        self.assertEqual(PACKAGE_RE.search(line).group(1), "io.github.ccch1mneyyy.dsh_app")
+        self.assertEqual(PACKAGE_RE.search(line).group(1), "io.github.liyongshun114514.dsh_app")
 
     def test_package_matches_channel(self):
-        check_package("release", "arm64", "io.github.ccch1mneyyy.dsh_app")
-        check_package("run", "arm64", "io.github.ccch1mneyyy.dsh_app.run")
-        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.ccch1mneyyy.dsh_app.run'"):
-            check_package("run", "arm64", "io.github.ccch1mneyyy.dsh_app")
-        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.ccch1mneyyy.dsh_app'"):
-            check_package("release", "arm64", "io.github.ccch1mneyyy.dsh_app.run")
+        check_package("release", "arm64", "io.github.liyongshun114514.dsh_app")
+        check_package("run", "arm64", "io.github.liyongshun114514.dsh_app.run")
+        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.liyongshun114514.dsh_app.run'"):
+            check_package("run", "arm64", "io.github.liyongshun114514.dsh_app")
+        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.liyongshun114514.dsh_app'"):
+            check_package("release", "arm64", "io.github.liyongshun114514.dsh_app.run")
 
     def test_run_patch_prefix_and_local_cache(self):
         with tempfile.TemporaryDirectory() as directory:

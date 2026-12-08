@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
+package io.github.liyongshun114514.dsh_app.runtime
 
 import java.io.File
 import java.nio.file.Files
@@ -616,7 +616,7 @@ class L2sMigrationTest {
         link("root/a", "data/another-package/b")
         Files.write(store.resolve(".l2s.gone0001.0002"), "orphan".toByteArray())
         val before = storeEntries()
-        val binds = BINDS + "/data/user/0/io.github.ccch1mneyyy.dsh_app/files/runtime/rootfs"
+        val binds = BINDS + "/data/user/0/io.github.liyongshun114514.dsh_app/files/runtime/rootfs"
 
         repeat(2) {
             val result = unreadable("data") { migrate(binds = binds) }
