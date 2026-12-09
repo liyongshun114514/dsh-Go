@@ -373,11 +373,10 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// The hub's overview card: who is paying (DeepSeek account or API Key) and
-/// the balance, with the engine's state underneath. The card opens 账号, the
-/// engine line opens 引擎. With no runtime on this phone and a remote host in
-/// use there is nothing here to sign in to: the card shows that host and
-/// opens 远程主机.
+/// The hub's overview card: account or API-key status and balance, with the
+/// engine's state underneath. Signed-out users open Models, not account login.
+/// Existing signed-in accounts can still be managed. Remote-only phones show
+/// their host and open Remote hosts.
 class SettingsOverview extends ConsumerStatefulWidget {
   const SettingsOverview({super.key});
 
@@ -424,6 +423,7 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
     final String subtitle;
     var warn = false;
     var mono = false;
+    final openProviders = !account.signedIn && !account.signingIn;
     // Set when the card shows the remote host: its link state.
     String? hostLink;
     switch (account.phase) {
@@ -459,13 +459,19 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
         subtitle = l10n.hubSettingsApiKeyHint;
       case AccountPhase.signedOut || AccountPhase.unknown:
         leading = const OverviewGlyph(AppIcons.apiKey);
-        title = l10n.hubSettingsSignInAccount;
-        subtitle = l10n.hubSettingsOrApiKey;
+        title = l10n.hubSettingsNoApiKey;
+        subtitle = l10n.hubSettingsApiKeyHint;
     }
     final dsh = runtime.status.dshVersion;
-    // The card is 账号's way in (its title is whoever is signed in).
+    // Existing accounts remain manageable; signed-out users go to Models.
     return SpotAnchor(
-      spot: SettingsIndex.entry(SettingsPageId.account),
+      spot: SettingsIndex.entry(
+        hostLink != null
+            ? SettingsPageId.remote
+            : openProviders
+            ? SettingsPageId.models
+            : SettingsPageId.account,
+      ),
       child: OverviewCard(
         leading: leading,
         title: Text(title),
@@ -480,7 +486,13 @@ class _SettingsOverviewState extends ConsumerState<SettingsOverview> {
         semanticLabel: hostLink != null
             ? l10n.hubSettingsHostSemantics(title, hostLink)
             : l10n.hubSettingsAccountSemantics(title, subtitle),
-        onTap: () => _push(hostLink != null ? const RemoteScreen() : const AccountPage()),
+        onTap: () => _push(
+          hostLink != null
+              ? const RemoteScreen()
+              : openProviders
+              ? const ProvidersPage()
+              : const AccountPage(),
+        ),
         footer: OverviewFooter(
           tone: engine.tone,
           text: [l10n.hubSettingsEngine, engine.label, if (dsh != null) 'DSH $dsh'].join(' · '),

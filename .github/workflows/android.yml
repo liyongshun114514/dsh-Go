@@ -113,6 +113,7 @@ jobs:
             test/notify/notify_state_test.dart \
             test/remote/traffic/remote_traffic_test.dart
           flutter test test/chat/plus_panel_test.dart --plain-name 'geometry'
+          flutter test test/settings/settings_overview_remote_test.dart --name 'no runtime|a link|runtime installed'
 
       - name: Upload generated localizations
         if: always()
