@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
-import '../../../state/android_features.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'dock_pill.dart';
@@ -189,42 +188,18 @@ class _DockStackState extends ConsumerState<DockStack> with TickerProviderStateM
         children: [
           // Folded, the deck takes the tap: the cards neither answer it nor read out.
           for (final card in widget.cards)
-            // Cards overlap while folded and are transformed/faded separately.
-            // A shared backdrop key across those layers can reuse the wrong
-            // offscreen sample. Only descendants of this card may share it.
-            BackdropGroup(
-              child: IgnorePointer(
-                ignoring: folded,
-                child: ExcludeSemantics(excluding: folded, child: card),
-              ),
+            IgnorePointer(
+              ignoring: folded,
+              child: ExcludeSemantics(excluding: folded, child: card),
             ),
-          if (accessory != null) BackdropGroup(child: accessory),
-          BackdropGroup(
-            child: ExcludeSemantics(
-              excluding: !deck || folded,
-              child: _FoldButton(onTap: () => _fold(true)),
-            ),
+          ?accessory,
+          ExcludeSemantics(
+            excluding: !deck || folded,
+            child: _FoldButton(onTap: () => _fold(true)),
           ),
         ],
       ),
     );
-    // Android avoids backdrop sampling in the transformed deck. Preserve the
-    // theme's translucent glass fill rather than falling back to its opaque
-    // blur-disabled fill; this override is scoped to this deck only.
-    final theme = Theme.of(context);
-    final surfaces = DshSurfaces.of(context);
-    final safeDeck = ref.watch(operatingSystemProvider) == 'android'
-        ? Theme(
-            data: theme.copyWith(
-              extensions: [
-                for (final e in theme.extensions.values)
-                  if (e is! DshSurfaces) e,
-                surfaces.copyWith(chrome: surfaces.chrome.copyWith(blurSigma: 0)),
-              ],
-            ),
-            child: layout,
-          )
-        : layout;
     // One shape folded or spread, only the callbacks change: a different
     // parent would mount the cards afresh and replay their rise.
     return Semantics(
@@ -244,7 +219,7 @@ class _DockStackState extends ConsumerState<DockStack> with TickerProviderStateM
         onVerticalDragStart: folded ? _swipeStart : null,
         onVerticalDragUpdate: folded ? _swipe : null,
         onVerticalDragEnd: folded ? _swipeEnd : null,
-        child: safeDeck,
+        child: layout,
       ),
     );
   }
@@ -268,7 +243,7 @@ class _FoldButton extends StatelessWidget {
         key: const ValueKey('dock-fold'),
         tier: GlassTier.chrome,
         stadium: true,
-        // Isolated to the deck's own backdrop group; never sample sibling cards.
+        // One backdrop sample with the deck's bars.
         grouped: true,
         onTap: onTap,
         child: SizedBox.square(
@@ -390,11 +365,6 @@ class RenderDockStack extends RenderBox
 
   @override
   bool get isRepaintBoundary => false;
-
-  // paint() pushes opacity and transform layers even for non-blurring cards.
-  // Ancestors must know that the deck composites when its children do not.
-  @override
-  bool get alwaysNeedsCompositing => true;
 
   List<RenderBox> get _children {
     final all = <RenderBox>[];

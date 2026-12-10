@@ -90,22 +90,6 @@ double _deckHeight(WidgetTester tester) => tester.getSize(find.byType(DockStack)
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('each overlapping card and accessory gets an isolated backdrop group', (tester) async {
-    usePhoneView(tester);
-    await tester.pumpWidget(
-      _deck(
-        const [_Card('todo'), _Card('goal')],
-        accessory: const SizedBox(width: 60, height: DockMetrics.height),
-      ),
-    );
-    await pumpFrames(tester);
-
-    // Two cards, accessory and fold control each own their own sample group.
-    expect(find.byType(BackdropGroup), findsNWidgets(4));
-    expect(tester.renderObject<RenderDockStack>(find.byType(DockStack)).alwaysNeedsCompositing, isTrue);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('three bars fold into one row; a tap spreads them, the fold button folds them, and it is remembered', (
     tester,
   ) async {
