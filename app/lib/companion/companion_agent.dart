@@ -45,6 +45,7 @@ import 'companion_initiative_owner.dart';
 import 'companion_maps.dart';
 import 'companion_moves.dart';
 import 'companion_pack.dart';
+import 'companion_roster.dart' show currentCompanionSourceKey;
 import 'companion_public_lookup.dart';
 import 'companion_recall_prefs.dart';
 import 'companion_reminder.dart';
@@ -327,12 +328,24 @@ class CompanionAgent extends ChangeNotifier {
       run.isCurrent() &&
       run.memory.store.hasControlRevision(run.controlRevision);
 
+  /// Her model for one stateless text round outside a turn (the porch's card and visits): Full,
+  /// the bound Host session's model, whichever provider the engine serves it from (a third-party
+  /// one included, Agent calls or not); otherwise the phone's DeepSeek route. With neither, a
+  /// [CompanionHostError]. With the room closed, she is the character the settings hold.
+  Future<CompanionMemoryTransport?> auxiliaryRoute() async => _modelTransport(
+    isCurrent: () => !_disposed,
+    textOnly: true,
+    sourceKey: _visit?.characterSourceKey ?? await currentCompanionSourceKey() ?? companionBundledCharacterKey,
+  );
+
   /// Resolve before reserving a physical request. The Session supplies only
   /// the selected model; this stateless route never reads its old transcript
   /// or starts its AgentLoop. Every round uses the phone's current context.
   Future<CompanionMemoryTransport?> _modelTransport({
     required bool Function() isCurrent,
     bool forMemory = false,
+    bool textOnly = false,
+    String? sourceKey,
   }) async {
     if (!isCurrent()) throw const DshClosedException('Companion turn changed');
     final ref = _ref;
@@ -379,7 +392,7 @@ class CompanionAgent extends ChangeNotifier {
       // A stateless round may borrow an existing selection. Only an explicit
       // Session operation may create, archive or renegotiate a binding.
       final bindings = ref.read(companionSessionsProvider.notifier);
-      final selected = await bindings.existingForCharacter(host, _visit?.characterSourceKey);
+      final selected = await bindings.existingForCharacter(host, sourceKey ?? _visit?.characterSourceKey);
       if (!current()) throw const DshClosedException('Companion Host route changed');
       if (selected == null) return forMemory ? _memoryTransport?.call() ?? phone : phone;
       final capability = await client.readCompanionAuxiliaryCapability(selected.sessionId);
@@ -387,7 +400,8 @@ class CompanionAgent extends ChangeNotifier {
         return phoneOrFail(const CompanionHostError(CompanionHostFailure.unavailable));
       }
       if (!current()) throw const DshClosedException('Companion Host route changed');
-      if (!capability.agentSupported && phone.configured) return phone;
+      // A text-only round needs no Agent calls: her Host model serves it either way.
+      if (!textOnly && !capability.agentSupported && phone.configured) return phone;
       // Without a phone key, legacy auxiliary can still serve no-tool followup.
       return CompanionHostMemoryTransport(client: client, capability: capability, isCurrent: current);
     } on CompanionAuxiliaryFailure catch (error) {
@@ -670,14 +684,15 @@ class CompanionAgent extends ChangeNotifier {
       if (!_current(run)) return null;
       var messages = messagesFrom(0);
       var input = CompanionAgentInput(system: system, messages: messages, tools: toolJson);
+      final source = ModelSelection(provider: route.provider, model: route.model);
       final requestId = run.memory.store.reserveRequest(
         category: 'chat',
-        provider: route.provider,
-        model: route.model,
+        provider: source.provider,
+        model: source.model,
         inputTokens: estimateTokens(input.json).ceil(),
         outputTokens: 800,
       )!;
-      final request = _CompanionAgentRequest(requestId);
+      final request = _CompanionAgentRequest(requestId, lightModel: source.model);
       run.request = request;
       run.memory.retainReceipt(request.settled.future);
       final priorText = run.text;
@@ -732,27 +747,27 @@ class CompanionAgent extends ChangeNotifier {
             if (route is CompanionLightMemoryTransport && request.sent && usage['complete'] == true &&
                 usage['terminal'] == 'complete' && usage['stop_reason'] == 'end_turn' &&
                 request.text.trim().isNotEmpty && !run.externalNoticeContent && _current(run)) {
-              request.completedReply = (provider: route.provider, model: route.model, usage: usage, saidAt: DateTime.now());
+              request.completedReply = (provider: source.provider, model: source.model, usage: usage, saidAt: DateTime.now());
             }
             try {
               recordUsage(usage);
             } on SqliteException catch (error) {
-              final readOnly = error.resultCode == SqlError.SQLITE_READONLY;
-              if (!readOnly && error.resultCode != SqlError.SQLITE_BUSY && error.resultCode != SqlError.SQLITE_LOCKED) {
+              final locked = error.resultCode == SqlError.SQLITE_BUSY || error.resultCode == SqlError.SQLITE_LOCKED;
+              if (!locked && error.resultCode != SqlError.SQLITE_READONLY && error.resultCode != SqlError.SQLITE_FULL) {
                 rethrow;
               }
               // The provider already answered. Let its stream and the reply finish.
               pendingUsage = usage;
               if (request.completedReply != null) {
-                _journalCompletedReply(run, request);
+                _journalCompletedReply(run, request, retrySeparately: !locked);
               } else {
                 run.memory.store.deferScreenUsage(
                   archiveId: run.memory.store.archiveId, requestId: requestId,
-                  provider: route.provider, model: route.model, usage: usage,
+                  provider: source.provider, model: source.model, usage: usage,
                 );
               }
               // Preserve the returned evidence before reporting the primary write failure.
-              if (readOnly) rethrow;
+              if (!locked) rethrow;
             }
             if (!_disposed) _onUsage?.call(CompanionUsage.fromReceipt(usage));
           },
@@ -796,7 +811,7 @@ class CompanionAgent extends ChangeNotifier {
               }, onQueued: () {
                 run.memory.store.deferScreenUsage(
                   archiveId: run.memory.store.archive['id']! as String, requestId: requestId,
-                  provider: route.provider, model: route.model, usage: receipt, notSent: true,
+                  provider: source.provider, model: source.model, usage: receipt, notSent: true,
                 );
               });
             } else if (pendingUsage case final usage?) {
@@ -830,13 +845,19 @@ class CompanionAgent extends ChangeNotifier {
     }
   }
 
-  bool _journalCompletedReply(_CompanionAgentRun run, _CompanionAgentRequest request) {
+  bool _journalCompletedReply(_CompanionAgentRun run, _CompanionAgentRequest request, {required bool retrySeparately}) {
     if (request.replyJournaled) return true;
     final reply = request.completedReply!;
-    return request.replyJournaled = run.memory.store.deferCompletedChatReply(
-      source: run.source, requestId: request.id, controlRevision: run.controlRevision, text: request.text,
+    // A later room visit can retry this exact receipt without keeping the turn or its transport alive.
+    final owner = run.memory;
+    final source = run.source;
+    final revision = run.controlRevision;
+    final id = request.id;
+    final words = request.text;
+    return request.replyJournaled = owner.journalChatReply(id, () => owner.store.deferCompletedChatReply(
+      source: source, requestId: id, controlRevision: revision, text: words,
       saidAt: reply.saidAt, provider: reply.provider, model: reply.model, usage: reply.usage,
-    );
+    ), retryUsage: retrySeparately ? reply.usage : null);
   }
 
   void _saveReply(_CompanionAgentRun run, _CompanionAgentRequest request) {
@@ -859,7 +880,8 @@ class CompanionAgent extends ChangeNotifier {
         rethrow;
       }
       run.unpresentedReplies[id] = range;
-    }, journalReply: request.completedReply == null ? null : () => _journalCompletedReply(run, request));
+    }, journalReply: request.completedReply == null ? null : (retrySeparately) =>
+        _journalCompletedReply(run, request, retrySeparately: retrySeparately));
     request.saved = true;
   }
 
@@ -1027,7 +1049,7 @@ class _CompanionAgentRun {
 }
 
 class _CompanionAgentRequest extends CompanionAgentModelRequest {
-  _CompanionAgentRequest(super.id);
+  _CompanionAgentRequest(super.id, {super.lightModel});
 
   ({String provider, String model, Map<String, Object?> usage, DateTime saidAt})? completedReply;
   bool replyJournaled = false;

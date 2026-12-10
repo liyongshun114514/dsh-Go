@@ -399,7 +399,7 @@ extension CompanionHostUsageJournal on CompanionMemoryStore {
   // While a readable screen usage receipt still waits, leave both to it.
   bool _awaitsScreenUsage(Database journal) {
     final tables = journal.select("""SELECT name FROM sqlite_schema WHERE type='table' AND name IN
-      ('receipts','confirmed_receipts','unsent_receipts')""");
+      ('receipts','confirmed_receipts','unsent_receipts','notice_receipts')""");
     for (final row in tables) {
       try {
         if (_hasVerifiedUsageRow(journal, row['name'] as String, archiveId, _settledDamagedCopies)) return true;
@@ -495,7 +495,7 @@ extension CompanionHostUsageJournal on CompanionMemoryStore {
         probe.execute('BEGIN EXCLUSIVE');
         locked = true;
         usageTables = probe.select("""SELECT name FROM sqlite_schema WHERE type='table' AND name IN
-          ('receipts','confirmed_receipts','unsent_receipts','host_chat_snapshots','observed_host_usage',
+          ('receipts','confirmed_receipts','unsent_receipts','notice_receipts','host_chat_snapshots','observed_host_usage',
            'wording_receipts','maintenance_receipts','maintenance_unsent_receipts')""");
         final tables = probe.select("""SELECT name FROM sqlite_schema WHERE type='table' AND name IN
           ('shown_screen_lines','completed_chat_replies','confirmed_host_replies','original_receipt_order')""");
