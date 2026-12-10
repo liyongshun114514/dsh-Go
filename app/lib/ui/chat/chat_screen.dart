@@ -6,12 +6,10 @@
 
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -71,7 +69,6 @@ import '../common/brief_notice.dart';
 import '../common/expandable_toolbar.dart';
 import '../common/fluid_bits.dart';
 import '../common/pressable.dart';
-import '../common/progressive_blur.dart';
 import '../common/ui_trace.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/smooth_size.dart';
@@ -320,42 +317,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     return KeyEventResult.ignored;
   }
 
-  /// 底色遮罩的实心高度:页面布局排好输入条时写入(见 [_ChatLayout])。
-  final _veilHeight = ValueNotifier<double>(0);
+  /// Composer column height minus the list overlap, also used to anchor toasts.
+  final _composerHeight = ValueNotifier<double>(0);
 
   /// How far the list has scrolled under the header (0..1), for its fade.
   final _scrolledUnder = ValueNotifier<double>(0);
 
-  /// How far message content extends into the bottom composer veil band (0..1).
-  final _bottomScrolled = ValueNotifier<double>(0);
-  bool _bottomScrolledScheduled = false;
-  double? _pendingBottomScrolled;
-
   /// Active inline send-mode toolbar intent (when `AppMotion.dynamicToolbar` is on).
   _SendToolbarIntent? _sendToolbar;
-
-  void _reportBottomOverflow(ScrollMetrics metrics) {
-    if (metrics.axis != Axis.vertical) return;
-    final next = (metrics.extentAfter / 24).clamp(0.0, 1.0);
-    if ((_bottomScrolled.value - next).abs() < 0.005 && _pendingBottomScrolled == null) return;
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      _pendingBottomScrolled = next;
-      if (!_bottomScrolledScheduled) {
-        _bottomScrolledScheduled = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _bottomScrolledScheduled = false;
-          final pending = _pendingBottomScrolled;
-          _pendingBottomScrolled = null;
-          if (mounted && pending != null && (_bottomScrolled.value - pending).abs() >= 0.005) {
-            _bottomScrolled.value = pending;
-          }
-        });
-      }
-    } else {
-      _pendingBottomScrolled = null;
-      if ((_bottomScrolled.value - next).abs() >= 0.005) _bottomScrolled.value = next;
-    }
-  }
 
   void _dismissSendToolbar() {
     if (_sendToolbar != null) setState(() => _sendToolbar = null);
@@ -456,8 +425,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _mentions.dismiss();
     _dismissedSlashText = null;
     _sendToolbar = null;
-    _pendingBottomScrolled = null;
-    if (_bottomScrolled.value != 0) _bottomScrolled.value = 0;
     _saveDraft();
     _draftKey = key;
     _spoken = null;
@@ -612,7 +579,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       showComposerToast(
         context,
         message,
-        composerHeight: _veilHeight.value + _ChatLayout.overlap,
+        composerHeight: _composerHeight.value + _ChatLayout.overlap,
         actionLabel: actionLabel,
         onAction: onAction,
       );
@@ -661,8 +628,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _input.dispose();
     _focus.dispose();
     _scrolledUnder.dispose();
-    _bottomScrolled.dispose();
-    _veilHeight.dispose();
+    _composerHeight.dispose();
     super.dispose();
   }
 
@@ -1046,7 +1012,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
           unawaited(_voice.start());
         }
         if (merged.problem ?? request.note case final line?) {
-          showComposerToast(context, line, composerHeight: _veilHeight.value + _ChatLayout.overlap);
+          showComposerToast(context, line, composerHeight: _composerHeight.value + _ChatLayout.overlap);
         }
       }
     } finally {
@@ -1867,7 +1833,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
               sessionId: sessionId,
               aside: typing,
               child: CustomMultiChildLayout(
-                delegate: _ChatLayout(_veilHeight),
+                delegate: _ChatLayout(_composerHeight),
                 children: [
                   LayoutId(
                     id: _Slot.body,
@@ -1934,32 +1900,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               // Keyed by conversation: opening another one fades it in.
                               child: FluidFadeIn(
                                 key: ValueKey(sessionId),
-                                child: NotificationListener<ScrollMetricsNotification>(
-                                  onNotification: (n) {
-                                    if (n.depth == 0) _reportBottomOverflow(n.metrics);
-                                    return false;
-                                  },
-                                  child: NotificationListener<ScrollNotification>(
-                                    onNotification: (n) {
-                                      if (n.depth == 0) _reportBottomOverflow(n.metrics);
-                                      return false;
-                                    },
-                                    child: ChatList(
-                                      key: ValueKey(sessionId),
-                                      sessionId: sessionId,
-                                      toTop: _toTop,
-                                      topInset: headerHeight,
-                                      bottomInset: _ChatLayout.overlap,
-                                      scrolledUnder: _scrolledUnder,
-                                      onWithdraw: _withdraw,
-                                      onSendNow: _sendNow,
-                                      onEditPrompt: _compose,
-                                      onResend: _resend,
-                                      onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
-                                      onToast: _composerToast,
-                                      onSwitchModel: readOnly ? null : _switchModel,
-                                    ),
-                                  ),
+                                child: ChatList(
+                                  key: ValueKey(sessionId),
+                                  sessionId: sessionId,
+                                  toTop: _toTop,
+                                  topInset: headerHeight,
+                                  bottomInset: _ChatLayout.overlap,
+                                  scrolledUnder: _scrolledUnder,
+                                  onWithdraw: _withdraw,
+                                  onSendNow: _sendNow,
+                                  onEditPrompt: _compose,
+                                  onResend: _resend,
+                                  onQuote: readOnly ? null : (passage) => _quote(sessionId, passage),
+                                  onToast: _composerToast,
+                                  onSwitchModel: readOnly ? null : _switchModel,
                                 ),
                               ),
                             ),
@@ -1975,61 +1929,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                       ),
                     ),
                   ),
-                  // Progressive blur aligned 1:1 with the bottom veil's dynamic feather
-                  // band (+6dp tucked behind the solid composer veil), positioned
-                  // synchronously by [_ChatLayout] so dynamic composer growth never
-                  // triggers a mid-layout rebuild.
-                  LayoutId(
-                    id: _Slot.veilBlur,
-                    child: IgnorePointer(
-                      child: sessionId == null || idleBlank
-                          ? const SizedBox.shrink()
-                          : ValueListenableBuilder<double>(
-                              valueListenable: _bottomScrolled,
-                              builder: (context, t, _) {
-                                if (t <= 0) return const SizedBox.shrink();
-                                final currentFeather = lerpDouble(
-                                  _ChatLayout.bottomRestFeather,
-                                  _ChatLayout.bottomFeather,
-                                  t,
-                                )!;
-                                final blurHeight = currentFeather + _ChatLayout.bottomBlurOverlap;
-                                // Scale blur sigma directly with scroll progress instead of
-                                // wrapping in Opacity, which would isolate BackdropFilter.
-                                return Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: ProgressiveBlur(
-                                    key: const ValueKey('chat-bottom-progressive-blur'),
-                                    direction: AxisDirection.down,
-                                    height: blurHeight,
-                                    maxSigma: 8,
-                                    intensity: t,
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ),
-                  // The page's own backdrop again under the composer area: content
-                  // scrolled behind the composer and strip fades into it, so the
-                  // gaps between them show the background, never a sliver of text.
-                  // Empty / idle new-chat views pad strictly above the composer and
-                  // omit the veil (matching [ChatHeader]'s [TopFade]) so the
-                  // wallpaper stays one uninterrupted surface. In a conversation,
-                  // the 20dp rest fade stops inside the list's 8dp bottom padding
-                  // and widens to 44dp with progressive blur while scrolled.
-                  LayoutId(
-                    id: _Slot.veil,
-                    child: sessionId == null || idleBlank
-                        ? const SizedBox.shrink()
-                        : ValueListenableBuilder<double>(
-                            valueListenable: _bottomScrolled,
-                            builder: (context, t, _) {
-                              final feather = lerpDouble(_ChatLayout.bottomRestFeather, _ChatLayout.bottomFeather, t)!;
-                              return BackdropVeil(solidHeight: _veilHeight, feather: feather);
-                            },
-                          ),
-                  ),
+                  // No full-width veil behind the dock or plugin row: the
+                  // wallpaper stays visible between their own glass surfaces.
                   LayoutId(
                     id: _Slot.header,
                     child: _HeaderAside(
@@ -2696,34 +2597,25 @@ class _HeaderAside extends StatelessWidget {
   }
 }
 
-enum _Slot { body, pluginOverlay, veilBlur, veil, header, palette, composer }
+enum _Slot { body, pluginOverlay, header, palette, composer }
 
-/// 整页布局:先排输入条区域,挂在它上沿的东西(列表的下沿、底色遮罩、
+/// 整页布局:先排输入条区域,挂在它上沿的东西(列表的下沿、
 /// 斜杠面板)在同一次布局里跟上。
 ///
 /// 不走「帧后报高度、下一帧再 setState」:那样胶囊升起 / 收回的每一帧列表
 /// 都晚一拍,最后一条消息和胶囊之间时而压住、时而露出一道缝。
 class _ChatLayout extends MultiChildLayoutDelegate {
-  _ChatLayout(this.veilHeight);
+  _ChatLayout(this.composerHeight);
 
-  /// 列表视口伸到输入条上沿以下的距离:底色从这里往下实心;静止贴底时向上羽化
-  /// [bottomRestFeather]（恰好落在列表 8dp 底部留白内,末条消息保持清晰）,
-  /// 向上回看有内容滑入底栏时平滑拓宽至 [bottomFeather]（32dp）并叠渐进模糊。
+  /// The list extends 12dp under the composer column; no opaque veil is painted.
   static const overlap = 12.0;
-
-  /// 底部羽化与渐进模糊带高度（静止 20dp 不碰末条消息，滚动延伸时扩至 44dp 平滑溶解）。
-  static const bottomRestFeather = 20.0;
-  static const bottomFeather = 44.0;
-  static const bottomBlurOverlap = 6.0;
-  static const bottomBlurHeight = bottomFeather + bottomBlurOverlap;
 
   /// 斜杠面板离屏幕两边、离输入条上沿的距离。
   static const _side = 12.0;
   static const _gap = 6.0;
 
-  /// 写给底色遮罩:从输入条上沿往下 [overlap] 起实心,到页面底。遮罩在
-  /// 布局之后才画,这一帧就按新高度画。
-  final ValueNotifier<double> veilHeight;
+  /// Updated during layout so toast anchors follow the composer synchronously.
+  final ValueNotifier<double> composerHeight;
 
   @override
   void performLayout(Size size) {
@@ -2736,15 +2628,10 @@ class _ChatLayout extends MultiChildLayoutDelegate {
     positionChild(_Slot.composer, Offset(0, top));
     final bodyOverlap = math.min(overlap, composer.height);
     final solid = math.max(0.0, composer.height - bodyOverlap);
-    veilHeight.value = solid;
+    composerHeight.value = solid;
 
     layoutChild(_Slot.body, BoxConstraints.tight(Size(width, math.max(0, top + bodyOverlap))));
     positionChild(_Slot.body, Offset.zero);
-    final blurOffset = math.max(0.0, solid - bottomBlurOverlap);
-    layoutChild(_Slot.veilBlur, BoxConstraints.tight(Size(width, bottomBlurHeight)));
-    positionChild(_Slot.veilBlur, Offset(0, size.height - blurOffset - bottomBlurHeight));
-    layoutChild(_Slot.veil, BoxConstraints.tight(size));
-    positionChild(_Slot.veil, Offset.zero);
     final header = layoutChild(_Slot.header, along);
     positionChild(_Slot.header, Offset.zero);
     // Web content cannot paint or receive touches on native navigation/input.
@@ -2767,7 +2654,7 @@ class _ChatLayout extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_ChatLayout oldDelegate) => oldDelegate.veilHeight != veilHeight;
+  bool shouldRelayout(_ChatLayout oldDelegate) => oldDelegate.composerHeight != composerHeight;
 }
 
 /// Captures the exact draft & connection ownership when opening the send-mode menu.

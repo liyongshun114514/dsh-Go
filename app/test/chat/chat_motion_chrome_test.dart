@@ -67,7 +67,7 @@ ChatState _longConversation({bool running = false}) => ChatState(
         '收到，第 ${i + 1} 轮回答已核对：\n\n'
         '```dart\n'
         'TopFade(height: top + barHeight + 14, feather: 28, progressiveBlur: true);\n'
-        'BackdropVeil(solidHeight: _veilHeight, feather: feather);\n'
+
         '```',
       ),
     ],
@@ -155,70 +155,23 @@ void main() {
     });
   });
 
-  group('Bottom BackdropVeil progressive blur', () {
-    testWidgets('empty chat mounts zero bottom BackdropVeil or ProgressiveBlur; scrolling up activates both', (
-      tester,
-    ) async {
+  group('Composer edge transparency', () {
+    testWidgets('chat does not paint a full-width bottom veil while scrolling', (tester) async {
       usePhoneView(tester);
       mockClipboard(tester);
-      final emptyHarness = ChatHarness();
-      await tester.pumpWidget(_motionApp(const ChatScreen(), progressiveBlur: true, overrides: emptyHarness.overrides));
-      await pumpFrames(tester);
-
-      final emptyBottomVeil = find.byWidgetPredicate((w) => w is BackdropVeil && !w.fromTop);
-      final emptyBottomBlur = find.byKey(const ValueKey('chat-bottom-progressive-blur'));
-      expect(emptyBottomVeil, findsNothing);
-      expect(emptyBottomBlur, findsNothing);
-      expect(find.byType(ProgressiveBlur), findsNothing);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-
-      final chatHarness = ChatHarness(session: 's1', states: {'s1': _longConversation()});
-      await tester.pumpWidget(_motionApp(const ChatScreen(), progressiveBlur: true, overrides: chatHarness.overrides));
+      final harness = ChatHarness(session: 's1', states: {'s1': _longConversation()});
+      await tester.pumpWidget(_motionApp(const ChatScreen(), progressiveBlur: true, overrides: harness.overrides));
       await pumpFrames(tester, 10);
 
-      // Pinned to bottom: header fade is active (scrolledUnder > 0), bottom blur has no overflow yet.
       final bottomVeil = find.byWidgetPredicate((w) => w is BackdropVeil && !w.fromTop);
       final bottomBlur = find.byKey(const ValueKey('chat-bottom-progressive-blur'));
-      expect(bottomVeil, findsOneWidget);
-      expect(tester.widget<BackdropVeil>(bottomVeil).feather, 20);
+      expect(bottomVeil, findsNothing);
       expect(bottomBlur, findsNothing);
 
-      // Scroll up so messages slide under the composer area (extentAfter > 0).
       await tester.drag(find.byType(ChatList), const Offset(0, 320));
-      await pumpFrames(tester, 4);
-
-      expect(tester.widget<BackdropVeil>(bottomVeil).feather, 44);
-      expect(bottomBlur, findsOneWidget);
-      expect(find.descendant(of: bottomBlur, matching: find.byType(BackdropFilter)), findsNWidgets(7));
-      // Bottom progressive blur top edge must align 1:1 with BackdropVeil's outer feather edge.
-      final veil = tester.widget<BackdropVeil>(bottomVeil);
-      final veilBox = tester.getRect(bottomVeil);
-      final veilOuterTop = veilBox.bottom - (veil.solidHeight.value + veil.feather);
-      expect(tester.getRect(bottomBlur).top, closeTo(veilOuterTop, 0.5));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('reduced motion disables bottom progressive blur filters even when scrolled', (tester) async {
-      usePhoneView(tester);
-      mockClipboard(tester);
-      final chatHarness = ChatHarness(session: 's1', states: {'s1': _longConversation()});
-      await tester.pumpWidget(
-        _motionApp(
-          const ChatScreen(),
-          progressiveBlur: true,
-          disableAnimations: true,
-          overrides: chatHarness.overrides,
-        ),
-      );
-      await pumpFrames(tester, 8);
-      await tester.drag(find.byType(ChatList), const Offset(0, 320));
-      await pumpFrames(tester, 4);
-
-      final bottomBlur = find.byKey(const ValueKey('chat-bottom-progressive-blur'));
-      expect(bottomBlur, findsOneWidget);
-      expect(find.descendant(of: bottomBlur, matching: find.byType(BackdropFilter)), findsNothing);
+      await pumpFrames(tester, 5);
+      expect(bottomVeil, findsNothing);
+      expect(bottomBlur, findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
